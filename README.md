@@ -1,6 +1,6 @@
 # Daldon's Gadgets
 
-Minecraft 1.20.1 / Forge 47.x / Java 17. Version 0.5.1.
+Minecraft 1.20.1 / Forge 47.x / Java 17. Version 0.5.2.
 
 ## Notice Board
 Craft two boards with a paper surrounded by eight sticks. Place facing the room. Adjacent coplanar panels automatically remove their internal frames, including L-shaped layouts. Right-click a panel to see the connected notes, newest first. Create, read, edit and delete notes; each has a title, body, creation date and one of ten paper colours. Each panel holds nine notes, with stable varied positions and sizes. Up to 32 loaded connected panels are included per opening; split boards retain their own notes. Dropped boards carry notes in NBT. The notes are public to players who can access the board. Client and server both require the mod.
@@ -20,6 +20,9 @@ With the tape measure, right-click point A and point B. The held tool displays a
 
 ## Item presentation
 All eight gadgets have explicit display transforms for GUI, first- and third-person hands, dropped items, item frames and head context. The wall-mounted notice board and switch and the folded ladder use centered item-only geometry without altering placed blocks.
+
+## Polished gadget textures
+The XP Bank, both generators, portable ladder and tape measure use original 64x64 smooth materials, with dedicated metal, rubber, display, liquid, indicator and output textures. Model UVs map complete panels to screens and vents and use neutral interior areas for small trim parts. The notice board, wireless switch and signal connector assets are unchanged.
 
 ## Build
 Install Java 17 and Gradle 8.8, then run `gradle build`. The reobfuscated JAR is under build/libs. Use `gradle runClient` to test. No external runtime dependencies besides Forge.
