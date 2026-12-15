@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.daldon.gadgets.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "daldonsgadgets.refmap.json",
+  "mixins": [
+    "RedstoneMixin"
+  ],
+  "client": [
+    "GuiTextMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

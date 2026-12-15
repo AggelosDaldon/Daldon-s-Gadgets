@@ -21,7 +21,10 @@ public final class Gadgets {
     public static final RegistryObject<NoticeBoardBlock> BOARD = BLOCKS.register("notice_board", () -> new NoticeBoardBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion().strength(0.8F).sound(SoundType.WOOD)));
     public static final RegistryObject<Item> BOARD_ITEM = ITEMS.register("notice_board", () -> new BlockItem(BOARD.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<BoardEntity>> BOARD_ENTITY = ENTITIES.register("notice_board", () -> BlockEntityType.Builder.of(BoardEntity::new, BOARD.get()).build(null));
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> o.accept(BOARD_ITEM.get())).build());
+    public static final RegistryObject<WirelessSwitchBlock> SWITCH = BLOCKS.register("wireless_switch", () -> new WirelessSwitchBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion().strength(0.7F).sound(SoundType.WOOD)));
+    public static final RegistryObject<Item> SWITCH_ITEM = ITEMS.register("wireless_switch", () -> new BlockItem(SWITCH.get(), new Item.Properties()));
+    public static final RegistryObject<Item> CONNECTOR = ITEMS.register("signal_connector", () -> new SignalConnectorItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); }).build());
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus);

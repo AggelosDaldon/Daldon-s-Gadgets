@@ -60,6 +60,90 @@
     },
     {
       "when": {
+        "facing": "north",
+        "left": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tl",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tl",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tr",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tr",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_bl",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_bl",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_br",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "true",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_br",
+        "y": 0
+      }
+    },
+    {
+      "when": {
         "facing": "east"
       },
       "apply": {
@@ -113,6 +197,90 @@
       },
       "apply": {
         "model": "daldonsgadgets:block/board_bottom",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tl",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tl",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tr",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tr",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_bl",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_bl",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_br",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "true",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_br",
         "y": 90
       }
     },
@@ -176,6 +344,90 @@
     },
     {
       "when": {
+        "facing": "south",
+        "left": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tl",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tl",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tr",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tr",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_bl",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_bl",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_br",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "true",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_br",
+        "y": 180
+      }
+    },
+    {
+      "when": {
         "facing": "west"
       },
       "apply": {
@@ -229,6 +481,90 @@
       },
       "apply": {
         "model": "daldonsgadgets:block/board_bottom",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tl",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tl",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tr",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "true",
+        "top": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_tr",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_bl",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_bl",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_br",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "true",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "daldonsgadgets:block/board_br",
         "y": 270
       }
     }

@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "cork": "daldonsgadgets:block/cork",
+    "wood": "daldonsgadgets:block/board_frame",
+    "particle": "daldonsgadgets:block/cork"
+  },
+  "elements": [
+    {
+      "from": [
+        15,
+        0,
+        14.25
+      ],
+      "to": [
+        16,
+        1,
+        14.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    }
+  ]
+}

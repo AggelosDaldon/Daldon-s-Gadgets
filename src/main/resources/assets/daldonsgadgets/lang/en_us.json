@@ -14,5 +14,13 @@
   "gui.daldonsgadgets.empty": "No notes yet",
   "gui.daldonsgadgets.saving": "Saving...",
   "gui.daldonsgadgets.failed": "Could not change the note (board full or unavailable).",
-  "gui.daldonsgadgets.delete_question": "Delete this note permanently?"
+  "gui.daldonsgadgets.delete_question": "Delete this note permanently?",
+  "block.daldonsgadgets.wireless_switch": "Wireless Switch",
+  "item.daldonsgadgets.signal_connector": "Signal Connector",
+  "wireless.daldonsgadgets.selected": "Target selected. Click a Wireless Switch.",
+  "wireless.daldonsgadgets.linked": "Connected!",
+  "wireless.daldonsgadgets.unlinked": "Disconnected!",
+  "wireless.daldonsgadgets.select_first": "Select a target block first.",
+  "wireless.daldonsgadgets.failed": "Out of range or switch full.",
+  "wireless.daldonsgadgets.cleared": "Selection cleared."
 }

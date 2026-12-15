@@ -46,10 +46,10 @@ public final class NoticeBoardBlock extends BaseEntityBlock {
     }
     @Override public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
         return switch(s.getValue(FACING)) {
-            case SOUTH -> box(0,0,0,16,16,3);
-            case EAST -> box(0,0,0,3,16,16);
-            case WEST -> box(13,0,0,16,16,16);
-            default -> box(0,0,13,16,16,16);
+            case SOUTH -> box(0,0,0,16,16,1.75);
+            case EAST -> box(0,0,0,1.75,16,16);
+            case WEST -> box(14.25,0,0,16,16,16);
+            default -> box(0,0,14.25,16,16,16);
         };
     }
     @Override public RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }

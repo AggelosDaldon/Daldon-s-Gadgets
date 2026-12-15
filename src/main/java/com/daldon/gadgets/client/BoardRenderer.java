@@ -19,16 +19,16 @@ public final class BoardRenderer implements BlockEntityRenderer<BoardEntity> {
         VertexConsumer v=buffers.getBuffer(RenderType.entityCutoutNoCull(PAPER));
         for(Note n:board.notes()) {
             Random r=new Random(n.id().getMostSignificantBits()^n.id().getLeastSignificantBits());
-            int slot=n.slot(); float x=.21f+(slot%3)*.29f+(r.nextFloat()-.5f)*.032f, y=.21f+(slot/3)*.29f+(r.nextFloat()-.5f)*.032f;
-            float w=.15f+r.nextFloat()*.065f,h=.17f+r.nextFloat()*.065f;
-            int color=Note.COLORS[n.color()]; pose.pushPose(); pose.translate(x,y,.871f); pose.mulPose(Axis.ZP.rotationDegrees((r.nextFloat()-.5f)*24));
+            int slot=n.slot(); float x=.205f+(slot%3)*.295f+(r.nextFloat()-.5f)*.009f, y=.205f+(slot/3)*.295f+(r.nextFloat()-.5f)*.009f;
+            float w=.205f+r.nextFloat()*.025f,h=.215f+r.nextFloat()*.025f;
+            int color=Note.COLORS[n.color()]; pose.pushPose(); pose.translate(x,y,.919f); pose.mulPose(Axis.ZP.rotationDegrees((r.nextFloat()-.5f)*16));
             quad(v,pose,-w/2+.009f,-h/2-.009f,w/2+.009f,h/2-.009f,.001f,0x68472d,light,overlay);
             quad(v,pose,-w/2,-h/2,w/2,h/2,-.001f,color,light,overlay);
             quad(v,pose,-w/2,-h/2,w/2,-h/2+.012f,-.002f,tone(color,.84f),light,overlay);
             quad(v,pose,-w/2,h/2-.012f,w/2,h/2,-.002f,tone(color,1.09f),light,overlay);
             int lines=2+Math.min(3,n.body().length()/28);
             for(int i=0;i<lines;i++) {
-                float yy=h/2-.055f-i*.026f; float len=w*(.38f+r.nextFloat()*.37f);
+                float yy=h/2-.060f-i*.028f; float len=w*(.38f+r.nextFloat()*.37f);
                 quad(v,pose,-w*.36f,yy,-w*.36f+len,yy+.007f,-.003f,tone(color,.52f),light,overlay);
             }
             quad(v,pose,-.013f,h/2-.028f,.013f,h/2-.003f,-.008f,0x8c4c36,light,overlay);

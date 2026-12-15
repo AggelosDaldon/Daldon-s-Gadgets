@@ -14,7 +14,7 @@ import net.minecraftforge.network.*;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class BoardNetwork {
-    private static final String VERSION="1";
+    private static final String VERSION="2";
     private static final int MAX_PANELS=32;
     public static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(Gadgets.ID,"board"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Entry(BlockPos panel,Note note) {}
@@ -22,6 +22,7 @@ public final class BoardNetwork {
     // 0 refresh, 1 create, 2 edit, 3 delete
     public record Action(BlockPos anchor,BlockPos panel,UUID id,int kind,String title,String body,int color) {}
     public static void init() {
+        WirelessNetwork.register(CHANNEL);
         CHANNEL.registerMessage(0,Action.class,BoardNetwork::writeAction,BoardNetwork::readAction,BoardNetwork::action,Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1,Snapshot.class,BoardNetwork::writeSnapshot,BoardNetwork::readSnapshot,BoardNetwork::snapshot,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }

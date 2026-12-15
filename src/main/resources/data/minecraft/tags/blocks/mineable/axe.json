@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "daldonsgadgets:notice_board"
+    "daldonsgadgets:notice_board",
+    "daldonsgadgets:wireless_switch"
   ]
 }

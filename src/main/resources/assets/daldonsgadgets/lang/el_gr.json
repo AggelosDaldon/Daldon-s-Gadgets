@@ -14,5 +14,13 @@
   "gui.daldonsgadgets.empty": "Δεν υπάρχουν σημειώσεις",
   "gui.daldonsgadgets.saving": "Αποθήκευση...",
   "gui.daldonsgadgets.failed": "Η αλλαγή απέτυχε (γεμάτος ή μη διαθέσιμος πίνακας).",
-  "gui.daldonsgadgets.delete_question": "Οριστική διαγραφή σημείωσης;"
+  "gui.daldonsgadgets.delete_question": "Οριστική διαγραφή σημείωσης;",
+  "block.daldonsgadgets.wireless_switch": "Ασύρματος διακόπτης",
+  "item.daldonsgadgets.signal_connector": "Συνδετήρας σήματος",
+  "wireless.daldonsgadgets.selected": "Επιλέχθηκε στόχος. Πάτησε σε ασύρματο διακόπτη.",
+  "wireless.daldonsgadgets.linked": "Συνδέθηκε!",
+  "wireless.daldonsgadgets.unlinked": "Αποσυνδέθηκε!",
+  "wireless.daldonsgadgets.select_first": "Επίλεξε πρώτα ένα block.",
+  "wireless.daldonsgadgets.failed": "Εκτός εμβέλειας ή γεμάτος διακόπτης.",
+  "wireless.daldonsgadgets.cleared": "Η επιλογή καθαρίστηκε."
 }

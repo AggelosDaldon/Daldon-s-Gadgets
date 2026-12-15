@@ -38,7 +38,8 @@ public final class BoardScreen extends Screen {
             g.fill(a,b,a+w,b+h,0xff483321);
             g.fill(a+1,b+1,a+w-1,b+h-1,isHoveredOrFocused()?0xffdcb98a:0xffbc9569);
             g.fill(a+2,b+2,a+w-2,b+3,0xffe9cfaa); g.fill(a+2,b+h-3,a+w-2,b+h-2,0xff896541);
-            g.drawCenteredString(font,getMessage(),a+w/2,b+(h-8)/2,0xff352619);
+            String label=font.plainSubstrByWidth(getMessage().getString(),w-6);
+            g.drawString(font,label,a+(w-font.width(label))/2,b+(h-8)/2,0xff352619,false);
         }
         @Override protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput out) { defaultButtonNarrationText(out); }
     }
@@ -108,16 +109,18 @@ public final class BoardScreen extends Screen {
         if(mode==1) {viewPage=Math.max(0,Math.min(viewMax(),viewPage+(delta<0?1:-1)));return true;}
         return super.mouseScrolled(mx,my,delta);
     }
+    private void center(GuiGraphics g,Component text,int xx,int yy,int c) { center(g,text.getString(),xx,yy,c); }
+    private void center(GuiGraphics g,String text,int xx,int yy,int c) { g.drawString(font,text,xx-font.width(text)/2,yy,c,false); }
     @Override public boolean isPauseScreen() {return false;}
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
         renderBackground(g);
         g.fill(x-2,y-2,x+W+2,y+H+2,0xff39291e);g.fill(x,y,x+W,y+H,0xff9b7049);
         g.fill(x+4,y+4,x+W-4,y+H-4,0xffd2ab78);g.fill(x+8,y+8,x+W-8,y+H-8,0xffead5b1);
         g.fill(x+8,y+8,x+W-8,y+27,0xff705038);
-        g.drawCenteredString(font,title,x+W/2,y+13,0xffffedcb);
-        if(waiting) g.drawCenteredString(font,tr("saving"),x+128,y+100,0xff543b25);
+        center(g,title,x+W/2,y+13,0xffffedcb);
+        if(waiting) center(g,tr("saving"),x+128,y+100,0xff543b25);
         else if(mode==0) {
-            if(data.entries().isEmpty()) g.drawCenteredString(font,tr("empty"),x+128,y+105,0xff70543a);
+            if(data.entries().isEmpty()) center(g,tr("empty"),x+128,y+105,0xff70543a);
             for(int i=0;i<ROWS;i++) {
                 int index=page*ROWS+i;if(index>=data.entries().size()) break;
                 Note n=data.entries().get(index).note();int yy=y+58+i*30;
@@ -127,18 +130,18 @@ public final class BoardScreen extends Screen {
                 g.drawString(font,font.plainSubstrByWidth(n.title(),168),x+39,yy+4,0xff4b3321,false);
                 g.drawString(font,date(n),x+39,yy+15,0xff806c55,false);
             }
-            g.drawCenteredString(font,(page+1)+" / "+(maxPage()+1)+"  •  "+data.entries().size()+"/"+(data.panels()*Note.SLOTS),x+128,y+193,0xff4b3321);
+            center(g,(page+1)+" / "+(maxPage()+1)+"  •  "+data.entries().size()+"/"+(data.panels()*Note.SLOTS),x+128,y+193,0xff4b3321);
         } else if(mode==1&&selected!=null) {
             Note n=selected.note();g.fill(x+14,y+33,x+242,y+153,0xff000000|Note.COLORS[n.color()]);
             g.drawString(font,font.plainSubstrByWidth(n.title(),210),x+21,y+39,0xff463321,false);
             g.drawString(font,date(n),x+21,y+51,0xff79634c,false);
             java.util.List<FormattedCharSequence> ls=lines();
             for(int i=0;i<9&&viewPage*9+i<ls.size();i++) g.drawString(font,ls.get(viewPage*9+i),x+21,y+65+i*9,0xff463321,false);
-            g.drawCenteredString(font,(viewPage+1)+" / "+(viewMax()+1),x+128,y+164,0xff543b25);
+            center(g,(viewPage+1)+" / "+(viewMax()+1),x+128,y+164,0xff543b25);
         } else if(mode==2) {
             g.drawString(font,tr("title"),x+14,y+34,0xff543b25,false);g.drawString(font,tr("body"),x+14,y+69,0xff543b25,false);g.drawString(font,tr("color"),x+14,y+150,0xff543b25,false);
             for(int i=0;i<Note.COLORS.length;i++) {int xx=x+15+i*23;g.fill(xx,y+161,xx+19,y+178,i==color?0xff39291e:0xffa1805e);g.fill(xx+2,y+163,xx+17,y+176,0xff000000|Note.COLORS[i]);}
-        } else if(mode==3) g.drawCenteredString(font,tr("delete_question"),x+128,y+98,0xff543b25);
+        } else if(mode==3) center(g,tr("delete_question"),x+128,y+98,0xff543b25);
         super.render(g,mx,my,partial);
     }
 }
