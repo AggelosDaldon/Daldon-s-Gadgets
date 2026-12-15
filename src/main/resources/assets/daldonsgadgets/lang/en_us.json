@@ -51,5 +51,12 @@
   "tape.daldonsgadgets.area": "Area: %s blocks²",
   "tape.daldonsgadgets.volume": "Volume: %s blocks³",
   "tape.daldonsgadgets.preview": "Measuring...",
-  "tape.daldonsgadgets.hint": "Right-click to set point A"
+  "tape.daldonsgadgets.hint": "Right-click to set point A",
+  "block.daldonsgadgets.fast_composter": "Fast Composter",
+  "block.daldonsgadgets.trash_can": "Trash Can",
+  "gui.daldonsgadgets.utility.discard": "Discard",
+  "gui.daldonsgadgets.utility.confirm": "Confirm discard",
+  "gui.daldonsgadgets.utility.input": "Input",
+  "gui.daldonsgadgets.utility.output": "Output",
+  "gui.daldonsgadgets.utility.layers": "Layers"
 }

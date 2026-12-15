@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "daldonsgadgets:block/fast_composter",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "daldonsgadgets:block/fast_composter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "daldonsgadgets:block/fast_composter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "daldonsgadgets:block/fast_composter",
+      "y": 270
+    }
+  }
+}

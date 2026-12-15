@@ -4,6 +4,8 @@
     "daldonsgadgets:cobblestone_generator",
     "daldonsgadgets:obsidian_generator",
     "daldonsgadgets:xp_bank",
-    "daldonsgadgets:portable_ladder"
+    "daldonsgadgets:portable_ladder",
+    "daldonsgadgets:fast_composter",
+    "daldonsgadgets:trash_can"
   ]
 }

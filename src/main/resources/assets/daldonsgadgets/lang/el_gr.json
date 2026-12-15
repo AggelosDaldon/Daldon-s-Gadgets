@@ -51,5 +51,12 @@
   "tape.daldonsgadgets.area": "Εμβαδόν: %s blocks²",
   "tape.daldonsgadgets.volume": "Όγκος: %s blocks³",
   "tape.daldonsgadgets.preview": "Μέτρηση...",
-  "tape.daldonsgadgets.hint": "Δεξί κλικ για σημείο Α"
+  "tape.daldonsgadgets.hint": "Δεξί κλικ για σημείο Α",
+  "block.daldonsgadgets.fast_composter": "Ταχύς κομποστοποιητής",
+  "block.daldonsgadgets.trash_can": "Κάδος απορριμμάτων",
+  "gui.daldonsgadgets.utility.discard": "Διαγραφή",
+  "gui.daldonsgadgets.utility.confirm": "Επιβεβαίωση",
+  "gui.daldonsgadgets.utility.input": "Υλικά",
+  "gui.daldonsgadgets.utility.output": "Έξοδος",
+  "gui.daldonsgadgets.utility.layers": "Στρώσεις"
 }

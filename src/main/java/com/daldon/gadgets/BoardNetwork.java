@@ -14,7 +14,7 @@ import net.minecraftforge.network.*;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class BoardNetwork {
-    private static final String VERSION="4";
+    private static final String VERSION="5";
     private static final int MAX_PANELS=32;
     public static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(Gadgets.ID,"board"),()->VERSION,VERSION::equals,VERSION::equals);
     public record Entry(BlockPos panel,Note note) {}
