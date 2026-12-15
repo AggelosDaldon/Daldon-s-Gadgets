@@ -63,5 +63,13 @@
   "gui.daldonsgadgets.exchange.mode": "Λειτουργία",
   "gui.daldonsgadgets.exchange.stock": "Απόθεμα",
   "gui.daldonsgadgets.exchange.output": "Έξοδος",
-  "gui.daldonsgadgets.exchange.deposited": "Κατάθεση"
+  "gui.daldonsgadgets.exchange.deposited": "Κατάθεση",
+  "item.daldonsgadgets.exchange_configurator": "Εργαλείο ρύθμισης ανταλλαγών",
+  "gui.daldonsgadgets.exchange.deposit": "Κατάθεση",
+  "gui.daldonsgadgets.exchange.deposit_items": "Αντικείμενα κατάθεσης",
+  "gui.daldonsgadgets.exchange.per_item": "Αμοιβή / τεμ.",
+  "gui.daldonsgadgets.exchange.config_title": "Ρύθμιση ανταλλαγής",
+  "gui.daldonsgadgets.exchange.template_help": "Κλικ με item, δεξί κλικ για καθάρισμα",
+  "gui.daldonsgadgets.exchange.denied": "Δεν έχεις δικαίωμα ρύθμισης.",
+  "gui.daldonsgadgets.exchange.no_trade": "Έλεγξε υλικά, απόθεμα και χώρο."
 }

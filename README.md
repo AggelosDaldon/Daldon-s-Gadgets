@@ -40,3 +40,6 @@ New walnut cabinets, brass details, analog gauge generators, cream XP terminal w
 
 ## 0.7.0 — Exchange Station
 Set up to 27 exact item-and-NBT templates by clicking ghost slots with an item on the cursor; right click clears. Set a reward template and required/reward quantities. Owner configures stock-funded exchange; only permission level 2 can enable unlimited admin rewards. Manual or automatic transactions, persistent configuration and inventories. Automation inserts accepted inputs and extracts output only. No tag wildcard support in this initial version.
+
+## 0.7.1 — Vanilla Exchange Station
+Spruce and iron model. Use the Exchange Configurator to edit accepted items and reward per individual deposited item; ordinary interaction opens deposit-only screen. Deposit pays directly into player inventory and leaves excess inputs if reward stock or space is insufficient. Automatic mode removed. Existing station inputs and stock preserved; old batch quantity reset to one. Admin mode still restricted to operators.

@@ -25,7 +25,11 @@ public final class ExchangeBlock extends BaseEntityBlock {
         if(!l.isClientSide&&placer instanceof Player player&&l.getBlockEntity(p) instanceof ExchangeEntity e){e.owner=player.getUUID();e.setChanged();}
     }
     @Override public InteractionResult use(BlockState s,Level l,BlockPos p,Player player,InteractionHand h,BlockHitResult hit){
-        if(!l.isClientSide&&player instanceof ServerPlayer sp&&!sp.isSpectator()&&l.getBlockEntity(p) instanceof ExchangeEntity e)NetworkHooks.openScreen(sp,new SimpleMenuProvider((id,inv,u)->new ExchangeMenu(id,inv,e,e.canConfigure(sp)),e.getDisplayName()),buf->buf.writeBoolean(e.canConfigure(sp)));
+        if(!l.isClientSide&&player instanceof ServerPlayer sp&&!sp.isSpectator()&&l.getBlockEntity(p) instanceof ExchangeEntity e){
+            boolean tool=sp.getItemInHand(h).is(Gadgets.EXCHANGE_CONFIG.get());
+            if(tool&&!e.canConfigure(sp)){sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("gui.daldonsgadgets.exchange.denied"),true);return InteractionResult.CONSUME;}
+            NetworkHooks.openScreen(sp,new SimpleMenuProvider((id,inv,u)->new ExchangeMenu(id,inv,e,tool),net.minecraft.network.chat.Component.translatable(tool?"gui.daldonsgadgets.exchange.config_title":"block.daldonsgadgets.exchange_station")),buf->buf.writeBoolean(tool));
+        }
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
     @Override public void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){

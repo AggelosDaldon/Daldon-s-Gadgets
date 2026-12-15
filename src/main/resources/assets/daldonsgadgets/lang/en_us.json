@@ -63,5 +63,13 @@
   "gui.daldonsgadgets.exchange.mode": "Mode",
   "gui.daldonsgadgets.exchange.stock": "Stock",
   "gui.daldonsgadgets.exchange.output": "Output",
-  "gui.daldonsgadgets.exchange.deposited": "Deposited"
+  "gui.daldonsgadgets.exchange.deposited": "Deposited",
+  "item.daldonsgadgets.exchange_configurator": "Exchange Configurator",
+  "gui.daldonsgadgets.exchange.deposit": "Deposit",
+  "gui.daldonsgadgets.exchange.deposit_items": "Deposit items",
+  "gui.daldonsgadgets.exchange.per_item": "Reward / item",
+  "gui.daldonsgadgets.exchange.config_title": "Exchange Configuration",
+  "gui.daldonsgadgets.exchange.template_help": "Click with item; right click to clear",
+  "gui.daldonsgadgets.exchange.denied": "You cannot configure this station.",
+  "gui.daldonsgadgets.exchange.no_trade": "No accepted items, stock or inventory space."
 }
