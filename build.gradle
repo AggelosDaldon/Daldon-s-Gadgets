@@ -9,7 +9,7 @@ plugins {
 apply plugin: 'org.spongepowered.mixin'
 mixin { add sourceSets.main, 'daldonsgadgets.refmap.json'; config 'daldonsgadgets.mixins.json' }
 group = 'com.daldon.gadgets'
-version = '0.6.2'
+version = '0.7.0'
 base { archivesName = 'Daldons-Gadgets-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft {

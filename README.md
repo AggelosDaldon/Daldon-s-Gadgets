@@ -37,3 +37,6 @@ New walnut cabinets, brass details, analog gauge generators, cream XP terminal w
 0.6.1: Portable ladder has a thin collision surface and vanilla climbable tag. Unsupported sections collapse via scheduled ticks, and folding removes extensions top-down after checking permissions on every section. Only the base drops an item.
 
 0.6.2: Removed Fast Composter and Trash Can, including their registries, menu, models and recipes. Portable ladder fixes retained. Remove those blocks and recover stored items before upgrading existing worlds.
+
+## 0.7.0 — Exchange Station
+Set up to 27 exact item-and-NBT templates by clicking ghost slots with an item on the cursor; right click clears. Set a reward template and required/reward quantities. Owner configures stock-funded exchange; only permission level 2 can enable unlimited admin rewards. Manual or automatic transactions, persistent configuration and inventories. Automation inserts accepted inputs and extracts output only. No tag wildcard support in this initial version.

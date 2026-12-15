@@ -53,5 +53,15 @@
   "tape.daldonsgadgets.preview": "Measuring...",
   "tape.daldonsgadgets.hint": "Right-click to set point A",
   "ladder.daldonsgadgets.help": "Empty hand: right-click to extend. Walk into ladder to climb.",
-  "ladder.daldonsgadgets.fold": "Sneak + right-click with empty hands to fold."
+  "ladder.daldonsgadgets.fold": "Sneak + right-click with empty hands to fold.",
+  "block.daldonsgadgets.exchange_station": "Exchange Station",
+  "gui.daldonsgadgets.exchange.exchange": "Exchange",
+  "gui.daldonsgadgets.exchange.filters": "Accepted items",
+  "gui.daldonsgadgets.exchange.required": "Required",
+  "gui.daldonsgadgets.exchange.reward": "Reward",
+  "gui.daldonsgadgets.exchange.auto": "Auto",
+  "gui.daldonsgadgets.exchange.mode": "Mode",
+  "gui.daldonsgadgets.exchange.stock": "Stock",
+  "gui.daldonsgadgets.exchange.output": "Output",
+  "gui.daldonsgadgets.exchange.deposited": "Deposited"
 }
