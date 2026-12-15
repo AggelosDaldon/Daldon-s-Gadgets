@@ -3,6 +3,8 @@ package com.daldon.gadgets;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -24,10 +26,17 @@ public final class Gadgets {
     public static final RegistryObject<WirelessSwitchBlock> SWITCH = BLOCKS.register("wireless_switch", () -> new WirelessSwitchBlock(BlockBehaviour.Properties.copy(Blocks.OAK_PLANKS).noOcclusion().strength(0.7F).sound(SoundType.WOOD)));
     public static final RegistryObject<Item> SWITCH_ITEM = ITEMS.register("wireless_switch", () -> new BlockItem(SWITCH.get(), new Item.Properties()));
     public static final RegistryObject<Item> CONNECTOR = ITEMS.register("signal_connector", () -> new SignalConnectorItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); }).build());
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
+    public static final RegistryObject<GeneratorBlock> COBBLE_GENERATOR = BLOCKS.register("cobblestone_generator", () -> new GeneratorBlock(false, BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.5F).noOcclusion()));
+    public static final RegistryObject<GeneratorBlock> OBSIDIAN_GENERATOR = BLOCKS.register("obsidian_generator", () -> new GeneratorBlock(true, BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.5F).noOcclusion()));
+    public static final RegistryObject<Item> COBBLE_ITEM = ITEMS.register("cobblestone_generator", () -> new BlockItem(COBBLE_GENERATOR.get(), new Item.Properties()));
+    public static final RegistryObject<Item> OBSIDIAN_ITEM = ITEMS.register("obsidian_generator", () -> new BlockItem(OBSIDIAN_GENERATOR.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<GeneratorEntity>> GENERATOR_ENTITY = ENTITIES.register("generator", () -> BlockEntityType.Builder.of(GeneratorEntity::new, COBBLE_GENERATOR.get(), OBSIDIAN_GENERATOR.get()).build(null));
+    public static final RegistryObject<MenuType<GeneratorMenu>> GENERATOR_MENU = MENUS.register("generator", () -> IForgeMenuType.create((id, inv, buf) -> new GeneratorMenu(id, inv, buf.readBoolean())));
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); }).build());
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus);
+        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus);
         BoardNetwork.init();
     }
 }

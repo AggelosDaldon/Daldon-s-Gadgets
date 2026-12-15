@@ -22,5 +22,9 @@
   "wireless.daldonsgadgets.unlinked": "Disconnected!",
   "wireless.daldonsgadgets.select_first": "Select a target block first.",
   "wireless.daldonsgadgets.failed": "Out of range or switch full.",
-  "wireless.daldonsgadgets.cleared": "Selection cleared."
+  "wireless.daldonsgadgets.cleared": "Selection cleared.",
+  "block.daldonsgadgets.cobblestone_generator": "Cobblestone Generator",
+  "block.daldonsgadgets.obsidian_generator": "Obsidian Generator",
+  "gui.daldonsgadgets.generator.tool": "Pickaxe",
+  "gui.daldonsgadgets.generator.output": "Output"
 }

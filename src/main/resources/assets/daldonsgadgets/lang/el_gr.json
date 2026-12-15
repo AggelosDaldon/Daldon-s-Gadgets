@@ -22,5 +22,9 @@
   "wireless.daldonsgadgets.unlinked": "Αποσυνδέθηκε!",
   "wireless.daldonsgadgets.select_first": "Επίλεξε πρώτα ένα block.",
   "wireless.daldonsgadgets.failed": "Εκτός εμβέλειας ή γεμάτος διακόπτης.",
-  "wireless.daldonsgadgets.cleared": "Η επιλογή καθαρίστηκε."
+  "wireless.daldonsgadgets.cleared": "Η επιλογή καθαρίστηκε.",
+  "block.daldonsgadgets.cobblestone_generator": "Γεννήτρια κροκάλας",
+  "block.daldonsgadgets.obsidian_generator": "Γεννήτρια οψιδιανού",
+  "gui.daldonsgadgets.generator.tool": "Αξίνα",
+  "gui.daldonsgadgets.generator.output": "Παραγωγή"
 }
