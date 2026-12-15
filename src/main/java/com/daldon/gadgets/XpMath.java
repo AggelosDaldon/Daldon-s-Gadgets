@@ -26,6 +26,15 @@ public final class XpMath {
         while(lo<hi){int m=(lo+hi+1)/2;if(base(m)<=points)lo=m;else hi=m-1;}
         return lo;
     }
+    // Preserve proportional progress, while banking only the exact raw XP delta.
+    public static long levelTransfer(long held,int levels,boolean deposit){
+        if(held<0||held>MAX_PLAYER_XP||levels<=0||levels>100000)return -1;
+        int from=levelFor(held),to=deposit?from-levels:from+levels;
+        if(to<0||to>100000)return -1;
+        long target=base(to)+(held-base(from))*next(to)/next(from);
+        if(target<0||target>MAX_PLAYER_XP)return -1;
+        return deposit?held-target:target-held;
+    }
     public static void setPoints(ServerPlayer p,long points){
         if(points<0||points>MAX_PLAYER_XP)throw new IllegalArgumentException("XP outside supported player range");
         int l=levelFor(points),fraction=(int)(points-base(l));

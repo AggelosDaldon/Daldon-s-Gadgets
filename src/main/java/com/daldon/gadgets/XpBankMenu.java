@@ -36,7 +36,7 @@ public final class XpBankMenu extends AbstractContainerMenu {
         long held=XpMath.points(p),stored=bank.balance(p.getUUID());
         if(held>XpMath.MAX_PLAYER_XP)return;
         long available=deposit?Math.min(held,Long.MAX_VALUE-stored):Math.min(stored,(long)XpMath.MAX_PLAYER_XP-held);
-        long amount=all?available:requested;
+        long amount=all?available:requested>100000?-1:XpMath.levelTransfer(held,(int)requested,deposit);
         if(amount<=0||amount>available){p.displayClientMessage(Component.translatable("gui.daldonsgadgets.xp_bank.unavailable"),true);return;}
         long nextHeld=deposit?held-amount:held+amount;
         long nextBank=deposit?stored+amount:stored-amount;

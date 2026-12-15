@@ -35,5 +35,8 @@
   "gui.daldonsgadgets.xp_bank.withdraw": "Withdraw",
   "gui.daldonsgadgets.xp_bank.deposit_all": "Deposit All",
   "gui.daldonsgadgets.xp_bank.withdraw_all": "Withdraw All",
-  "gui.daldonsgadgets.xp_bank.unavailable": "Not enough XP or storage space."
+  "gui.daldonsgadgets.xp_bank.unavailable": "Not enough XP or storage space.",
+  "gui.daldonsgadgets.xp_bank.levels": "Levels",
+  "gui.daldonsgadgets.xp_bank.level": "Level",
+  "gui.daldonsgadgets.xp_bank.from_zero": "from 0"
 }

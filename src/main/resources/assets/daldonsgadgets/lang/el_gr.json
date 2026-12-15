@@ -35,5 +35,8 @@
   "gui.daldonsgadgets.xp_bank.withdraw": "Ανάληψη",
   "gui.daldonsgadgets.xp_bank.deposit_all": "Κατάθεση όλων",
   "gui.daldonsgadgets.xp_bank.withdraw_all": "Ανάληψη όλων",
-  "gui.daldonsgadgets.xp_bank.unavailable": "Ανεπαρκή XP ή χώρος."
+  "gui.daldonsgadgets.xp_bank.unavailable": "Ανεπαρκή XP ή χώρος.",
+  "gui.daldonsgadgets.xp_bank.levels": "Επίπεδα",
+  "gui.daldonsgadgets.xp_bank.level": "Επίπεδο",
+  "gui.daldonsgadgets.xp_bank.from_zero": "από 0"
 }
