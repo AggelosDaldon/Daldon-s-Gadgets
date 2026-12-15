@@ -1,6 +1,6 @@
 # Daldon's Gadgets
 
-Minecraft 1.20.1 / Forge 47.x / Java 17. Version 0.6.0.
+Minecraft 1.20.1 / Forge 47.x / Java 17. Version 0.6.2.
 
 ## Notice Board
 Craft two boards with a paper surrounded by eight sticks. Place facing the room. Adjacent coplanar panels automatically remove their internal frames, including L-shaped layouts. Right-click a panel to see the connected notes, newest first. Create, read, edit and delete notes; each has a title, body, creation date and one of ten paper colours. Each panel holds nine notes, with stable varied positions and sizes. Up to 32 loaded connected panels are included per opening; split boards retain their own notes. Dropped boards carry notes in NBT. The notes are public to players who can access the board. Client and server both require the mod.
@@ -33,7 +33,7 @@ Original matte 32px appliance materials and simple display and tape measure spri
 ## 0.5.4 — Vintage appliances
 New walnut cabinets, brass details, analog gauge generators, cream XP terminal with CRT screen, knobs and grilles. All three retain original block IDs, recipes, menus and functionality. Original 32px matte textures.
 
-## 0.6.0 — Fast Composter and Trash Can
-Fast Composter: nine input slots, one bone meal output; processes up to 16 compostable items per server tick using vanilla composting probabilities and seven layers per bone meal. Stops when output is full. Trash Can: 27 slots, two-click Discard permanently deletes contents; closing preserves them. Both support hoppers and Forge item handlers, persist inventory and drop contents when broken. Vintage models and localized menus.
 
 0.6.1: Portable ladder has a thin collision surface and vanilla climbable tag. Unsupported sections collapse via scheduled ticks, and folding removes extensions top-down after checking permissions on every section. Only the base drops an item.
+
+0.6.2: Removed Fast Composter and Trash Can, including their registries, menu, models and recipes. Portable ladder fixes retained. Remove those blocks and recover stored items before upgrading existing worlds.
