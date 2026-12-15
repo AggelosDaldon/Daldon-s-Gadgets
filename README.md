@@ -26,3 +26,6 @@ The XP Bank, both generators, portable ladder and tape measure use original 64x6
 
 ## Build
 Install Java 17 and Gradle 8.8, then run `gradle build`. The reobfuscated JAR is under build/libs. Use `gradle runClient` to test. No external runtime dependencies besides Forge.
+
+## 0.5.3 — Classic furniture style
+Original matte 32px appliance materials and simple display and tape measure sprite. Generators use vanilla resource-pack stone, lava, water and piston textures. Notice board, wireless switch and signal connector unchanged.
