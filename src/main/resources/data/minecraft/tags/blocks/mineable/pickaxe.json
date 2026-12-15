@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "daldonsgadgets:cobblestone_generator",
-    "daldonsgadgets:obsidian_generator"
+    "daldonsgadgets:obsidian_generator",
+    "daldonsgadgets:xp_bank"
   ]
 }

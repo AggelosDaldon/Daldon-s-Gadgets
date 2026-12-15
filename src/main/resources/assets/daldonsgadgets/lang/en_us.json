@@ -26,5 +26,14 @@
   "block.daldonsgadgets.cobblestone_generator": "Cobblestone Generator",
   "block.daldonsgadgets.obsidian_generator": "Obsidian Generator",
   "gui.daldonsgadgets.generator.tool": "Pickaxe",
-  "gui.daldonsgadgets.generator.output": "Output"
+  "gui.daldonsgadgets.generator.output": "Output",
+  "block.daldonsgadgets.xp_bank": "XP Bank",
+  "gui.daldonsgadgets.xp_bank.your_xp": "Your XP",
+  "gui.daldonsgadgets.xp_bank.balance": "Stored XP",
+  "gui.daldonsgadgets.xp_bank.amount": "Amount (XP points)",
+  "gui.daldonsgadgets.xp_bank.deposit": "Deposit",
+  "gui.daldonsgadgets.xp_bank.withdraw": "Withdraw",
+  "gui.daldonsgadgets.xp_bank.deposit_all": "Deposit All",
+  "gui.daldonsgadgets.xp_bank.withdraw_all": "Withdraw All",
+  "gui.daldonsgadgets.xp_bank.unavailable": "Not enough XP or storage space."
 }

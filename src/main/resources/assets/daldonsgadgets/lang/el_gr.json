@@ -26,5 +26,14 @@
   "block.daldonsgadgets.cobblestone_generator": "Γεννήτρια κροκάλας",
   "block.daldonsgadgets.obsidian_generator": "Γεννήτρια οψιδιανού",
   "gui.daldonsgadgets.generator.tool": "Αξίνα",
-  "gui.daldonsgadgets.generator.output": "Παραγωγή"
+  "gui.daldonsgadgets.generator.output": "Παραγωγή",
+  "block.daldonsgadgets.xp_bank": "Τράπεζα XP",
+  "gui.daldonsgadgets.xp_bank.your_xp": "Τα XP σου",
+  "gui.daldonsgadgets.xp_bank.balance": "Αποθηκευμένα XP",
+  "gui.daldonsgadgets.xp_bank.amount": "Ποσό (πόντοι XP)",
+  "gui.daldonsgadgets.xp_bank.deposit": "Κατάθεση",
+  "gui.daldonsgadgets.xp_bank.withdraw": "Ανάληψη",
+  "gui.daldonsgadgets.xp_bank.deposit_all": "Κατάθεση όλων",
+  "gui.daldonsgadgets.xp_bank.withdraw_all": "Ανάληψη όλων",
+  "gui.daldonsgadgets.xp_bank.unavailable": "Ανεπαρκή XP ή χώρος."
 }

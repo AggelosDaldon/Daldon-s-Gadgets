@@ -33,7 +33,10 @@ public final class Gadgets {
     public static final RegistryObject<Item> OBSIDIAN_ITEM = ITEMS.register("obsidian_generator", () -> new BlockItem(OBSIDIAN_GENERATOR.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<GeneratorEntity>> GENERATOR_ENTITY = ENTITIES.register("generator", () -> BlockEntityType.Builder.of(GeneratorEntity::new, COBBLE_GENERATOR.get(), OBSIDIAN_GENERATOR.get()).build(null));
     public static final RegistryObject<MenuType<GeneratorMenu>> GENERATOR_MENU = MENUS.register("generator", () -> IForgeMenuType.create((id, inv, buf) -> new GeneratorMenu(id, inv, buf.readBoolean())));
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); }).build());
+    public static final RegistryObject<XpBankBlock> XP_BANK = BLOCKS.register("xp_bank", () -> new XpBankBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.5F).noOcclusion()));
+    public static final RegistryObject<Item> XP_BANK_ITEM = ITEMS.register("xp_bank", () -> new BlockItem(XP_BANK.get(), new Item.Properties()));
+    public static final RegistryObject<MenuType<XpBankMenu>> XP_BANK_MENU = MENUS.register("xp_bank", () -> IForgeMenuType.create((id, inv, buf) -> new XpBankMenu(id, inv)));
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); }).build());
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus);
