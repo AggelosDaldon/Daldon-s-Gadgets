@@ -1,6 +1,6 @@
 # Daldon's Gadgets
 
-Minecraft 1.20.1 / Forge 47.x / Java 17. Version 0.5.0.
+Minecraft 1.20.1 / Forge 47.x / Java 17. Version 0.5.1.
 
 ## Notice Board
 Craft two boards with a paper surrounded by eight sticks. Place facing the room. Adjacent coplanar panels automatically remove their internal frames, including L-shaped layouts. Right-click a panel to see the connected notes, newest first. Create, read, edit and delete notes; each has a title, body, creation date and one of ten paper colours. Each panel holds nine notes, with stable varied positions and sizes. Up to 32 loaded connected panels are included per opening; split boards retain their own notes. Dropped boards carry notes in NBT. The notes are public to players who can access the board. Client and server both require the mod.
@@ -17,6 +17,9 @@ Craft with four iron ingots, a glass block, two emeralds, a chest and redstone. 
 ## Portable Ladder and Tape Measure
 Place the portable ladder on a solid floor. Empty-hand right-click any segment to extend one block, up to 16 blocks high. Sneak-right-click with an empty hand to retract and recover the original ladder. It is freestanding and climbable. Removing a lower section collapses unsupported sections; only the base drops an item.
 With the tape measure, right-click point A and point B. The held tool displays alternating yellow/white one-block markings on the selection edges, labels each horizontal side, and shows X/Z/Y, horizontal footprint area and volume for 3D selections. A third click starts a new measurement; sneak-right-click clears it. Measurements are inclusive of both selected blocks, with a 512-block limit per side. Selection belongs to the item and dimension and does not change any world blocks.
+
+## Item presentation
+All eight gadgets have explicit display transforms for GUI, first- and third-person hands, dropped items, item frames and head context. The wall-mounted notice board and switch and the folded ladder use centered item-only geometry without altering placed blocks.
 
 ## Build
 Install Java 17 and Gradle 8.8, then run `gradle build`. The reobfuscated JAR is under build/libs. Use `gradle runClient` to test. No external runtime dependencies besides Forge.
