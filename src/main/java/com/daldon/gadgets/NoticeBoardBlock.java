@@ -23,7 +23,7 @@ public final class NoticeBoardBlock extends BaseEntityBlock {
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LEFT,false).setValue(RIGHT,false).setValue(TOP,false).setValue(BOTTOM,false));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b) { b.add(FACING,LEFT,RIGHT,TOP,BOTTOM); }
-    public static Direction[] edges(Direction front) { return new Direction[]{front.getClockWise(), front.getCounterClockWise(), Direction.UP, Direction.DOWN}; }
+    public static Direction[] edges(Direction front) { return new Direction[]{front.getCounterClockWise(), front.getClockWise(), Direction.UP, Direction.DOWN}; }
     private static boolean joins(BlockState other, Direction facing) { return other.getBlock() instanceof NoticeBoardBlock && other.getValue(FACING)==facing; }
     private BlockState connections(BlockState state, LevelReader level, BlockPos pos) {
         Direction f=state.getValue(FACING); Direction[] d=edges(f);
@@ -31,7 +31,9 @@ public final class NoticeBoardBlock extends BaseEntityBlock {
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext c) {
         Direction f=c.getClickedFace();
-        if (!f.getAxis().isHorizontal()) f=c.getHorizontalDirection().getOpposite();
+        BlockState attached=c.getLevel().getBlockState(c.getClickedPos().relative(f.getOpposite()));
+        if (attached.getBlock() instanceof NoticeBoardBlock && f.getAxis()!=attached.getValue(FACING).getAxis()) f=attached.getValue(FACING);
+        else if (!f.getAxis().isHorizontal()) f=c.getHorizontalDirection().getOpposite();
         return connections(defaultBlockState().setValue(FACING,f),c.getLevel(),c.getClickedPos());
     }
     @Override public BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
