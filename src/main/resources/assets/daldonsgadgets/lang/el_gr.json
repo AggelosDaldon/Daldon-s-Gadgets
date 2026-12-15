@@ -38,5 +38,18 @@
   "gui.daldonsgadgets.xp_bank.unavailable": "Ανεπαρκή XP ή χώρος.",
   "gui.daldonsgadgets.xp_bank.levels": "Επίπεδα",
   "gui.daldonsgadgets.xp_bank.level": "Επίπεδο",
-  "gui.daldonsgadgets.xp_bank.from_zero": "από 0"
+  "gui.daldonsgadgets.xp_bank.from_zero": "από 0",
+  "block.daldonsgadgets.portable_ladder": "Φορητή σκάλα",
+  "item.daldonsgadgets.tape_measure": "Μεζούρα",
+  "ladder.daldonsgadgets.height": "Ύψος σκάλας: %s blocks",
+  "ladder.daldonsgadgets.blocked": "Δεν επεκτείνεται (μέγιστο %s blocks ή εμπόδιο).",
+  "tape.daldonsgadgets.a": "Επιλέχθηκε σημείο Α. Δεξί κλικ στο Β.",
+  "tape.daldonsgadgets.clear": "Η επιλογή καθαρίστηκε.",
+  "tape.daldonsgadgets.result": "%s × %s × %s | Εμβαδόν: %s blocks² | Όγκος: %s blocks³",
+  "tape.daldonsgadgets.limit": "Μέγιστο %s blocks ανά πλευρά.",
+  "tape.daldonsgadgets.blocks": "blocks",
+  "tape.daldonsgadgets.area": "Εμβαδόν: %s blocks²",
+  "tape.daldonsgadgets.volume": "Όγκος: %s blocks³",
+  "tape.daldonsgadgets.preview": "Μέτρηση...",
+  "tape.daldonsgadgets.hint": "Δεξί κλικ για σημείο Α"
 }

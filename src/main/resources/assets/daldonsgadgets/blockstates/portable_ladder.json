@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "base=true,facing=north": {
+      "model": "daldonsgadgets:block/portable_ladder_base",
+      "y": 0
+    },
+    "base=false,facing=north": {
+      "model": "daldonsgadgets:block/portable_ladder_section",
+      "y": 0
+    },
+    "base=true,facing=east": {
+      "model": "daldonsgadgets:block/portable_ladder_base",
+      "y": 90
+    },
+    "base=false,facing=east": {
+      "model": "daldonsgadgets:block/portable_ladder_section",
+      "y": 90
+    },
+    "base=true,facing=south": {
+      "model": "daldonsgadgets:block/portable_ladder_base",
+      "y": 180
+    },
+    "base=false,facing=south": {
+      "model": "daldonsgadgets:block/portable_ladder_section",
+      "y": 180
+    },
+    "base=true,facing=west": {
+      "model": "daldonsgadgets:block/portable_ladder_base",
+      "y": 270
+    },
+    "base=false,facing=west": {
+      "model": "daldonsgadgets:block/portable_ladder_section",
+      "y": 270
+    }
+  }
+}

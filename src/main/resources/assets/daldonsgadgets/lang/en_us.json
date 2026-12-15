@@ -38,5 +38,18 @@
   "gui.daldonsgadgets.xp_bank.unavailable": "Not enough XP or storage space.",
   "gui.daldonsgadgets.xp_bank.levels": "Levels",
   "gui.daldonsgadgets.xp_bank.level": "Level",
-  "gui.daldonsgadgets.xp_bank.from_zero": "from 0"
+  "gui.daldonsgadgets.xp_bank.from_zero": "from 0",
+  "block.daldonsgadgets.portable_ladder": "Portable Ladder",
+  "item.daldonsgadgets.tape_measure": "Tape Measure",
+  "ladder.daldonsgadgets.height": "Ladder height: %s blocks",
+  "ladder.daldonsgadgets.blocked": "Cannot extend ladder (maximum %s blocks or obstructed).",
+  "tape.daldonsgadgets.a": "Point A selected. Right-click point B.",
+  "tape.daldonsgadgets.clear": "Selection cleared.",
+  "tape.daldonsgadgets.result": "%s × %s × %s | Area: %s blocks² | Volume: %s blocks³",
+  "tape.daldonsgadgets.limit": "Maximum %s blocks per side.",
+  "tape.daldonsgadgets.blocks": "blocks",
+  "tape.daldonsgadgets.area": "Area: %s blocks²",
+  "tape.daldonsgadgets.volume": "Volume: %s blocks³",
+  "tape.daldonsgadgets.preview": "Measuring...",
+  "tape.daldonsgadgets.hint": "Right-click to set point A"
 }
