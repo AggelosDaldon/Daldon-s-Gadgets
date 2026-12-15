@@ -56,7 +56,7 @@ public final class PortableLadderBlock extends Block {
             Direction f=s.getValue(FACING);BlockPos base=findBase(l,p,f);
             if(base==null)return InteractionResult.FAIL;
             if(player.isShiftKeyDown()){
-                if(!l.mayInteract(player,base)||ForgeEventFactory.onBlockBreakEvent(l,((net.minecraft.server.level.ServerPlayer)player).gameMode.getGameModeForPlayer(),(net.minecraft.server.level.ServerPlayer)player,base)==-1)return InteractionResult.FAIL;
+                if(!l.mayInteract(player,base)||net.minecraftforge.common.ForgeHooks.onBlockBreakEvent(l,((net.minecraft.server.level.ServerPlayer)player).gameMode.getGameModeForPlayer(),(net.minecraft.server.level.ServerPlayer)player,base)==-1)return InteractionResult.FAIL;
                 l.destroyBlock(base,!player.isCreative(),player);
                 l.playSound(null,base,SoundEvents.IRON_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.5f,1.3f);
                 return InteractionResult.CONSUME;
