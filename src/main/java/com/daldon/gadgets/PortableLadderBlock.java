@@ -16,6 +16,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import java.util.List;
+import javax.annotation.Nullable;
 
 public final class PortableLadderBlock extends Block {
     public static final int MAX_HEIGHT=16;
@@ -32,6 +36,11 @@ public final class PortableLadderBlock extends Block {
         VoxelShape ladder=s.getValue(FACING).getAxis()==Direction.Axis.Z?box(2,0,6,14,16,10):box(6,0,2,10,16,14);
         return s.getValue(BASE)?Shapes.or(ladder,box(1,0,1,15,2,15)):ladder;
     }
+    // A real thin collision surface is necessary for forward-to-climb movement.
+    // Keep both sides accessible; the full base outline is only a selection shape.
+    @Override public VoxelShape getCollisionShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext c){
+        return s.getValue(FACING).getAxis()==Direction.Axis.Z?box(2,0,7.5,14,16,8.5):box(7.5,0,2,8.5,16,14);
+    }
     @Override public boolean isLadder(BlockState s,LevelReader l,BlockPos p,LivingEntity entity){return true;}
     private boolean matches(BlockState s,Direction f){return s.is(this)&&s.getValue(FACING)==f;}
     @Override public boolean canSurvive(BlockState s,LevelReader l,BlockPos p){
@@ -39,8 +48,15 @@ public final class PortableLadderBlock extends Block {
         return s.getValue(BASE)?below.isFaceSturdy(l,p.below(),Direction.UP):matches(below,s.getValue(FACING));
     }
     @Override public BlockState updateShape(BlockState s,Direction d,BlockState neighbor,LevelAccessor l,BlockPos p,BlockPos q){
-        if(d==Direction.DOWN&&!canSurvive(s,l,p))return Blocks.AIR.defaultBlockState();
+        if(d==Direction.DOWN&&!canSurvive(s,l,p))l.scheduleTick(p,this,1);
         return super.updateShape(s,d,neighbor,l,p,q);
+    }
+    @Override public void tick(BlockState s,ServerLevel l,BlockPos p,net.minecraft.util.RandomSource random){
+        if(!canSurvive(s,l,p))l.destroyBlock(p,s.getValue(BASE));
+    }
+    @Override public void appendHoverText(ItemStack s,@Nullable BlockGetter l,List<Component> lines,TooltipFlag f){
+        lines.add(Component.translatable("ladder.daldonsgadgets.help").withStyle(net.minecraft.ChatFormatting.GRAY));
+        lines.add(Component.translatable("ladder.daldonsgadgets.fold").withStyle(net.minecraft.ChatFormatting.GRAY));
     }
     private BlockPos findBase(Level l,BlockPos p,Direction f){
         for(int i=0;i<MAX_HEIGHT;i++){
@@ -51,12 +67,26 @@ public final class PortableLadderBlock extends Block {
         }return null;
     }
     @Override public InteractionResult use(BlockState s,Level l,BlockPos p,Player player,InteractionHand hand,BlockHitResult hit){
-        if(!player.getItemInHand(hand).isEmpty()||!player.mayBuild()||player.isSpectator())return InteractionResult.PASS;
+        if(!player.mayBuild()||player.isSpectator())return InteractionResult.PASS;
+        if(!player.getItemInHand(hand).isEmpty())return InteractionResult.PASS;
         if(l instanceof ServerLevel server){
             Direction f=s.getValue(FACING);BlockPos base=findBase(l,p,f);
             if(base==null)return InteractionResult.FAIL;
             if(player.isShiftKeyDown()){
                 if(!l.mayInteract(player,base)||net.minecraftforge.common.ForgeHooks.onBlockBreakEvent(l,((net.minecraft.server.level.ServerPlayer)player).gameMode.getGameModeForPlayer(),(net.minecraft.server.level.ServerPlayer)player,base)==-1)return InteractionResult.FAIL;
+                // Remove only extensions belonging to this base, top down.
+                // Check protection for every section before making any change.
+                int height=1;
+                while(height<MAX_HEIGHT){
+                    BlockState above=l.getBlockState(base.above(height));
+                    if(!matches(above,f)||above.getValue(BASE))break;
+                    height++;
+                }
+                for(int i=1;i<height;i++){
+                    BlockPos part=base.above(i);
+                    if(!l.mayInteract(player,part)||net.minecraftforge.common.ForgeHooks.onBlockBreakEvent(l,((net.minecraft.server.level.ServerPlayer)player).gameMode.getGameModeForPlayer(),(net.minecraft.server.level.ServerPlayer)player,part)==-1)return InteractionResult.FAIL;
+                }
+                for(int i=height-1;i>0;i--)l.removeBlock(base.above(i),false);
                 l.destroyBlock(base,!player.isCreative(),player);
                 l.playSound(null,base,SoundEvents.IRON_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.5f,1.3f);
                 return InteractionResult.CONSUME;
@@ -71,7 +101,9 @@ public final class PortableLadderBlock extends Block {
                 player.displayClientMessage(Component.translatable("ladder.daldonsgadgets.blocked",MAX_HEIGHT),true);return InteractionResult.CONSUME;
             }
             BlockState next=defaultBlockState().setValue(FACING,f).setValue(BASE,false);
-            if(!l.isUnobstructed(next,top,CollisionContext.empty()))return InteractionResult.FAIL;
+            if(!l.isUnobstructed(next,top,CollisionContext.empty())){
+                player.displayClientMessage(Component.translatable("ladder.daldonsgadgets.blocked",MAX_HEIGHT),true);return InteractionResult.CONSUME;
+            }
             BlockSnapshot snapshot=BlockSnapshot.create(l.dimension(),l,top);
             if(l.setBlock(top,next,3)){
                 if(ForgeEventFactory.onBlockPlace(player,snapshot,Direction.UP)){snapshot.restore(true,false);return InteractionResult.FAIL;}

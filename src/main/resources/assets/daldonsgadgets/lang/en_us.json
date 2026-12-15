@@ -58,5 +58,7 @@
   "gui.daldonsgadgets.utility.confirm": "Confirm discard",
   "gui.daldonsgadgets.utility.input": "Input",
   "gui.daldonsgadgets.utility.output": "Output",
-  "gui.daldonsgadgets.utility.layers": "Layers"
+  "gui.daldonsgadgets.utility.layers": "Layers",
+  "ladder.daldonsgadgets.help": "Empty hand: right-click to extend. Walk into ladder to climb.",
+  "ladder.daldonsgadgets.fold": "Sneak + right-click with empty hands to fold."
 }

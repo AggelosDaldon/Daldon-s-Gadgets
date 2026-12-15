@@ -58,5 +58,7 @@
   "gui.daldonsgadgets.utility.confirm": "Επιβεβαίωση",
   "gui.daldonsgadgets.utility.input": "Υλικά",
   "gui.daldonsgadgets.utility.output": "Έξοδος",
-  "gui.daldonsgadgets.utility.layers": "Στρώσεις"
+  "gui.daldonsgadgets.utility.layers": "Στρώσεις",
+  "ladder.daldonsgadgets.help": "Άδειο χέρι: δεξί κλικ για επέκταση. Περπάτησε προς τη σκάλα για αναρρίχηση.",
+  "ladder.daldonsgadgets.fold": "Shift + δεξί κλικ με άδεια χέρια για μάζεμα."
 }

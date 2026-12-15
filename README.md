@@ -35,3 +35,5 @@ New walnut cabinets, brass details, analog gauge generators, cream XP terminal w
 
 ## 0.6.0 — Fast Composter and Trash Can
 Fast Composter: nine input slots, one bone meal output; processes up to 16 compostable items per server tick using vanilla composting probabilities and seven layers per bone meal. Stops when output is full. Trash Can: 27 slots, two-click Discard permanently deletes contents; closing preserves them. Both support hoppers and Forge item handlers, persist inventory and drop contents when broken. Vintage models and localized menus.
+
+0.6.1: Portable ladder has a thin collision surface and vanilla climbable tag. Unsupported sections collapse via scheduled ticks, and folding removes extensions top-down after checking permissions on every section. Only the base drops an item.

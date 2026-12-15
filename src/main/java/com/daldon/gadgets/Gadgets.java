@@ -36,7 +36,7 @@ public final class Gadgets {
     public static final RegistryObject<XpBankBlock> XP_BANK = BLOCKS.register("xp_bank", () -> new XpBankBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2.5F).noOcclusion()));
     public static final RegistryObject<Item> XP_BANK_ITEM = ITEMS.register("xp_bank", () -> new BlockItem(XP_BANK.get(), new Item.Properties()));
     public static final RegistryObject<MenuType<XpBankMenu>> XP_BANK_MENU = MENUS.register("xp_bank", () -> IForgeMenuType.create((id, inv, buf) -> new XpBankMenu(id, inv)));
-    public static final RegistryObject<PortableLadderBlock> PORTABLE_LADDER = BLOCKS.register("portable_ladder", () -> new PortableLadderBlock(BlockBehaviour.Properties.copy(Blocks.LADDER).noOcclusion().noCollission().strength(0.8F).sound(SoundType.METAL)));
+    public static final RegistryObject<PortableLadderBlock> PORTABLE_LADDER = BLOCKS.register("portable_ladder", () -> new PortableLadderBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).noOcclusion().strength(0.8F).sound(SoundType.METAL)));
     public static final RegistryObject<Item> PORTABLE_LADDER_ITEM = ITEMS.register("portable_ladder", () -> new BlockItem(PORTABLE_LADDER.get(), new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> TAPE_MEASURE = ITEMS.register("tape_measure", () -> new TapeMeasureItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<UtilityBlock> FAST_COMPOSTER = BLOCKS.register("fast_composter", () -> new UtilityBlock(false, BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(2).noOcclusion()));
