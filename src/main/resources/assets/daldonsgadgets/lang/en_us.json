@@ -1,0 +1,18 @@
+{
+  "block.daldonsgadgets.notice_board": "Notice Board",
+  "itemGroup.daldonsgadgets": "Daldon's Gadgets",
+  "gui.daldonsgadgets.new": "New Note",
+  "gui.daldonsgadgets.close": "Close",
+  "gui.daldonsgadgets.back": "Back",
+  "gui.daldonsgadgets.edit": "Edit",
+  "gui.daldonsgadgets.delete": "Delete",
+  "gui.daldonsgadgets.cancel": "Cancel",
+  "gui.daldonsgadgets.confirm": "Confirm",
+  "gui.daldonsgadgets.title": "Title",
+  "gui.daldonsgadgets.body": "Content",
+  "gui.daldonsgadgets.color": "Paper colour",
+  "gui.daldonsgadgets.empty": "No notes yet",
+  "gui.daldonsgadgets.saving": "Saving...",
+  "gui.daldonsgadgets.failed": "Could not change the note (board full or unavailable).",
+  "gui.daldonsgadgets.delete_question": "Delete this note permanently?"
+}

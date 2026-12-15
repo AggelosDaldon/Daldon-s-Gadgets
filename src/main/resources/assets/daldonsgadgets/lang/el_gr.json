@@ -1,0 +1,18 @@
+{
+  "block.daldonsgadgets.notice_board": "Πίνακας ανακοινώσεων",
+  "itemGroup.daldonsgadgets": "Daldon's Gadgets",
+  "gui.daldonsgadgets.new": "Νέα σημείωση",
+  "gui.daldonsgadgets.close": "Κλείσιμο",
+  "gui.daldonsgadgets.back": "Πίσω",
+  "gui.daldonsgadgets.edit": "Επεξεργασία",
+  "gui.daldonsgadgets.delete": "Διαγραφή",
+  "gui.daldonsgadgets.cancel": "Ακύρωση",
+  "gui.daldonsgadgets.confirm": "Επιβεβαίωση",
+  "gui.daldonsgadgets.title": "Τίτλος",
+  "gui.daldonsgadgets.body": "Περιεχόμενο",
+  "gui.daldonsgadgets.color": "Χρώμα χαρτιού",
+  "gui.daldonsgadgets.empty": "Δεν υπάρχουν σημειώσεις",
+  "gui.daldonsgadgets.saving": "Αποθήκευση...",
+  "gui.daldonsgadgets.failed": "Η αλλαγή απέτυχε (γεμάτος ή μη διαθέσιμος πίνακας).",
+  "gui.daldonsgadgets.delete_question": "Οριστική διαγραφή σημείωσης;"
+}
