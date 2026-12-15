@@ -43,3 +43,6 @@ Set up to 27 exact item-and-NBT templates by clicking ghost slots with an item o
 
 ## 0.7.1 — Vanilla Exchange Station
 Spruce and iron model. Use the Exchange Configurator to edit accepted items and reward per individual deposited item; ordinary interaction opens deposit-only screen. Deposit pays directly into player inventory and leaves excess inputs if reward stock or space is insufficient. Automatic mode removed. Existing station inputs and stock preserved; old batch quantity reset to one. Admin mode still restricted to operators.
+
+## 0.8.0 — Multi-trade station
+Admin-only configurator: add, edit, duplicate and delete trades, 256 trades per station, 27 alternative exact item/NBT inputs per trade, configurable batch amount and reward stack. Paginated scrollable trade list. Personal deposit slots return unused items on close. Shift+Deposit repeats as many complete trades as fit. Server validates configuration and payout. Legacy admin trades migrate; stock-funded legacy settings need admin reconfiguration; recover old real items by breaking station before upgrading. No hopper automation in this revision.

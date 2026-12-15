@@ -1,8 +1,11 @@
 package com.daldon.gadgets;
+import java.util.List;
 import net.minecraft.core.*;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
@@ -20,17 +23,13 @@ public final class ExchangeBlock extends BaseEntityBlock {
     @Override public BlockState mirror(BlockState s,Mirror m){return s.setValue(FACING,m.mirror(s.getValue(FACING)));}
     @Override public RenderShape getRenderShape(BlockState s){return RenderShape.MODEL;}
     @Override public BlockEntity newBlockEntity(BlockPos p,BlockState s){return new ExchangeEntity(p,s);}
-    @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l,BlockState s,BlockEntityType<T> t){return l.isClientSide?null:createTickerHelper(t,Gadgets.EXCHANGE_ENTITY.get(),ExchangeEntity::tick);}
-    @Override public void setPlacedBy(Level l,BlockPos p,BlockState s,net.minecraft.world.entity.LivingEntity placer,net.minecraft.world.item.ItemStack stack){
-        if(!l.isClientSide&&placer instanceof Player player&&l.getBlockEntity(p) instanceof ExchangeEntity e){e.owner=player.getUUID();e.setChanged();}
-    }
+    @Override public void appendHoverText(ItemStack s,BlockGetter l,List<Component> lines,TooltipFlag f){lines.add(Component.translatable("gui.daldonsgadgets.exchange.admin_only").withStyle(net.minecraft.ChatFormatting.GRAY));}
     @Override public InteractionResult use(BlockState s,Level l,BlockPos p,Player player,InteractionHand h,BlockHitResult hit){
         if(!l.isClientSide&&player instanceof ServerPlayer sp&&!sp.isSpectator()&&l.getBlockEntity(p) instanceof ExchangeEntity e){
             boolean tool=sp.getItemInHand(h).is(Gadgets.EXCHANGE_CONFIG.get());
-            if(tool&&!e.canConfigure(sp)){sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("gui.daldonsgadgets.exchange.denied"),true);return InteractionResult.CONSUME;}
-            NetworkHooks.openScreen(sp,new SimpleMenuProvider((id,inv,u)->new ExchangeMenu(id,inv,e,tool),net.minecraft.network.chat.Component.translatable(tool?"gui.daldonsgadgets.exchange.config_title":"block.daldonsgadgets.exchange_station")),buf->buf.writeBoolean(tool));
-        }
-        return InteractionResult.sidedSuccess(l.isClientSide);
+            if(tool&&!e.canConfigure(sp)){sp.displayClientMessage(Component.translatable("gui.daldonsgadgets.exchange.denied"),true);return InteractionResult.CONSUME;}
+            NetworkHooks.openScreen(sp,new SimpleMenuProvider((id,inv,u)->new ExchangeMenu(id,inv,e,tool),Component.translatable(tool?"gui.daldonsgadgets.exchange.config_title":"block.daldonsgadgets.exchange_station")),buf->buf.writeBoolean(tool));
+        }return InteractionResult.sidedSuccess(l.isClientSide);
     }
     @Override public void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){
         if(!s.is(next.getBlock())&&!l.isClientSide&&l.getBlockEntity(p) instanceof ExchangeEntity e)for(int i=0;i<ExchangeEntity.REAL;i++)Containers.dropItemStack(l,p.getX(),p.getY(),p.getZ(),e.inventory.getStackInSlot(i));

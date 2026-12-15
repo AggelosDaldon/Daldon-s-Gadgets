@@ -71,5 +71,14 @@
   "gui.daldonsgadgets.exchange.config_title": "Ρύθμιση ανταλλαγής",
   "gui.daldonsgadgets.exchange.template_help": "Κλικ με item, δεξί κλικ για καθάρισμα",
   "gui.daldonsgadgets.exchange.denied": "Δεν έχεις δικαίωμα ρύθμισης.",
-  "gui.daldonsgadgets.exchange.no_trade": "Έλεγξε υλικά, απόθεμα και χώρο."
+  "gui.daldonsgadgets.exchange.no_trade": "Έλεγξε υλικά, απόθεμα και χώρο.",
+  "gui.daldonsgadgets.exchange.admin_only": "Configurable by admin only",
+  "gui.daldonsgadgets.exchange.add": "Νέα ανταλλαγή",
+  "gui.daldonsgadgets.exchange.edit": "Επεξεργασία",
+  "gui.daldonsgadgets.exchange.duplicate": "Αντιγραφή",
+  "gui.daldonsgadgets.exchange.delete": "Διαγραφή",
+  "gui.daldonsgadgets.exchange.confirm_delete": "Επιβεβαίωση",
+  "gui.daldonsgadgets.exchange.ok": "OK",
+  "gui.daldonsgadgets.exchange.cancel": "Ακύρωση",
+  "gui.daldonsgadgets.exchange.bulk_hint": "Shift + κατάθεση: όλα"
 }

@@ -1,86 +1,37 @@
 package com.daldon.gadgets;
-import java.util.UUID;
+import java.util.*;
 import net.minecraft.core.*;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.*;
 import net.minecraft.world.item.*;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.*;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.*;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.items.ItemStackHandler;
+
 public final class ExchangeEntity extends BlockEntity {
-    public static final int INPUTS=27,STOCK=27,OUTPUT=28,REAL=29,FILTERS=27,REWARD=27;
-    UUID owner;
-    int required=1,rewardCount=1;
-    boolean admin,automatic;
+    public static final int MAX_TRADES=256, ALTERNATIVES=27, REAL=29;
+    public record Trade(UUID id,List<ItemStack> inputs,int amount,ItemStack reward){
+        public boolean accepts(ItemStack s){return !s.isEmpty()&&inputs.stream().anyMatch(f->ItemStack.isSameItemSameTags(f,s));}
+        public CompoundTag save(){CompoundTag t=new CompoundTag();t.putUUID("Id",id);t.putInt("Amount",amount);ListTag list=new ListTag();for(ItemStack s:inputs)list.add(s.save(new CompoundTag()));t.put("Inputs",list);t.put("Reward",reward.save(new CompoundTag()));return t;}
+        public static Trade load(CompoundTag t){
+            List<ItemStack> inputs=new ArrayList<>();ListTag list=t.getList("Inputs",10);
+            for(int i=0;i<Math.min(ALTERNATIVES,list.size());i++){ItemStack s=ItemStack.of(list.getCompound(i));if(!s.isEmpty()&&inputs.stream().noneMatch(f->ItemStack.isSameItemSameTags(f,s)))inputs.add(s.copyWithCount(1));}
+            ItemStack reward=ItemStack.of(t.getCompound("Reward"));int amount=t.getInt("Amount");
+            if(inputs.isEmpty()||reward.isEmpty()||amount<1||amount>1728||reward.getCount()>reward.getMaxStackSize())return null;
+            return new Trade(t.hasUUID("Id")?t.getUUID("Id"):UUID.randomUUID(),List.copyOf(inputs),amount,reward);
+        }
+    }
+    final List<Trade> trades=new ArrayList<>();
+    int revision;
+    // Recover real stacks from older versions; never turn an old stock-funded
+    // exchange into an infinite reward source without administrator approval.
+    final ItemStackHandler inventory=new ItemStackHandler(REAL){@Override protected void onContentsChanged(int slot){setChanged();}};
     public ExchangeEntity(BlockPos p,BlockState s){super(Gadgets.EXCHANGE_ENTITY.get(),p,s);}
-    boolean canConfigure(Player p){return p.hasPermissions(2)||(!admin&&owner!=null&&owner.equals(p.getUUID()));}
-    Component getDisplayName(){return getBlockState().getBlock().getName();}
-    final ItemStackHandler templates=new ItemStackHandler(28){
-        @Override public int getSlotLimit(int slot){return 1;}
-        @Override protected void onContentsChanged(int slot){setChanged();}
-    };
-    boolean accepts(ItemStack s){
-        if(s.isEmpty())return false;
-        for(int i=0;i<FILTERS;i++){ItemStack f=templates.getStackInSlot(i);if(!f.isEmpty()&&ItemStack.isSameItemSameTags(f,s))return true;}
-        return false;
+    boolean canConfigure(Player p){return p.hasPermissions(2)&&!p.isSpectator();}
+    public void changed(){revision++;setChanged();}
+    @Override protected void saveAdditional(CompoundTag t){super.saveAdditional(t);ListTag list=new ListTag();for(Trade tr:trades)list.add(tr.save());t.put("Trades",list);t.put("Inventory",inventory.serializeNBT());t.putInt("Revision",revision);}
+    @Override public void load(CompoundTag t){super.load(t);trades.clear();ListTag list=t.getList("Trades",10);for(int i=0;i<Math.min(MAX_TRADES,list.size());i++){Trade tr=Trade.load(list.getCompound(i));if(tr!=null&&trades.stream().noneMatch(x->x.id().equals(tr.id())))trades.add(tr);}
+        if(!t.contains("Trades")&&t.getBoolean("Admin")&&t.contains("Templates")){ItemStackHandler old=new ItemStackHandler(28);old.deserializeNBT(t.getCompound("Templates"));if(old.getSlots()==28){List<ItemStack> in=new ArrayList<>();for(int i=0;i<27;i++)if(!old.getStackInSlot(i).isEmpty())in.add(old.getStackInSlot(i).copyWithCount(1));ItemStack reward=old.getStackInSlot(27);if(!in.isEmpty()&&!reward.isEmpty())trades.add(new Trade(UUID.randomUUID(),List.copyOf(in),Math.max(1,Math.min(1728,t.getInt("Required"))),reward.copyWithCount(Math.max(1,Math.min(reward.getMaxStackSize(),t.getInt("RewardCount"))))));}}
+        inventory.deserializeNBT(t.getCompound("Inventory"));if(inventory.getSlots()!=REAL)inventory.setSize(REAL);revision=t.getInt("Revision");
     }
-    final ItemStackHandler inventory=new ItemStackHandler(REAL){
-        @Override public boolean isItemValid(int slot,ItemStack s){return slot<INPUTS?accepts(s):slot==STOCK&&!admin;}
-        @Override protected void onContentsChanged(int slot){setChanged();}
-    };
-    int deposited(){int total=0;for(int i=0;i<INPUTS;i++){ItemStack s=inventory.getStackInSlot(i);if(accepts(s))total+=s.getCount();}return total;}
-    boolean exchange(Player player){
-        ItemStack reward=templates.getStackInSlot(REWARD);
-        if(reward.isEmpty()||rewardCount<1||rewardCount>reward.getMaxStackSize())return false;
-        int available=deposited();
-        if(available==0)return false;
-        ItemStack stock=inventory.getStackInSlot(STOCK);
-        if(!admin){
-            if(!ItemStack.isSameItemSameTags(stock,reward))return false;
-            available=Math.min(available,stock.getCount()/rewardCount);
-        }
-        // Deliver to the depositing player's inventory, never consume an item
-        // until its full reward can fit. No dropping or shared payout theft.
-        int room=0;
-        for(int i=0;i<36;i++){
-            ItemStack at=player.getInventory().getItem(i);
-            if(at.isEmpty())room+=reward.getMaxStackSize();
-            else if(ItemStack.isSameItemSameTags(at,reward))room+=Math.max(0,reward.getMaxStackSize()-at.getCount());
-        }
-        int units=Math.min(available,room/rewardCount);
-        if(units<=0)return false;
-        int left=units;
-        for(int i=0;i<INPUTS&&left>0;i++){ItemStack s=inventory.getStackInSlot(i);if(accepts(s))left-=inventory.extractItem(i,Math.min(left,s.getCount()),false).getCount();}
-        int payout=units*rewardCount;
-        if(!admin)inventory.extractItem(STOCK,payout,false);
-        for(int i=0;i<36&&payout>0;i++){
-            ItemStack at=player.getInventory().getItem(i);
-            if(!at.isEmpty()&&!ItemStack.isSameItemSameTags(at,reward))continue;
-            int n=Math.min(payout,reward.getMaxStackSize()-at.getCount());
-            if(n<=0)continue;
-            player.getInventory().setItem(i,reward.copyWithCount(at.getCount()+n));payout-=n;
-        }
-        player.getInventory().setChanged();setChanged();return true;
-    }
-    static void tick(Level l,BlockPos p,BlockState s,ExchangeEntity e){} 
-    final IItemHandler automation=new IItemHandler(){
-        public int getSlots(){return REAL;}
-        public ItemStack getStackInSlot(int i){return i==STOCK?ItemStack.EMPTY:inventory.getStackInSlot(i).copy();}
-        public ItemStack insertItem(int i,ItemStack s,boolean sim){return i<INPUTS?inventory.insertItem(i,s,sim):s;}
-        public ItemStack extractItem(int i,int n,boolean sim){return i==OUTPUT?inventory.extractItem(i,n,sim):ItemStack.EMPTY;}
-        public int getSlotLimit(int i){return inventory.getSlotLimit(i);}
-        public boolean isItemValid(int i,ItemStack s){return i<INPUTS&&accepts(s);}
-    };
-    private LazyOptional<IItemHandler> cap=LazyOptional.of(()->automation);
-    @Override public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> c,@Nullable Direction side){return c==ForgeCapabilities.ITEM_HANDLER?cap.cast():super.getCapability(c,side);}
-    @Override public void invalidateCaps(){super.invalidateCaps();cap.invalidate();}
-    @Override public void reviveCaps(){super.reviveCaps();cap=LazyOptional.of(()->automation);}
-    @Override protected void saveAdditional(CompoundTag t){super.saveAdditional(t);t.put("Inventory",inventory.serializeNBT());t.put("Templates",templates.serializeNBT());if(owner!=null)t.putUUID("Owner",owner);t.putInt("Required",required);t.putInt("RewardCount",rewardCount);t.putBoolean("Admin",admin);t.putBoolean("Auto",automatic);}
-    @Override public void load(CompoundTag t){super.load(t);inventory.deserializeNBT(t.getCompound("Inventory"));if(inventory.getSlots()!=REAL)inventory.setSize(REAL);templates.deserializeNBT(t.getCompound("Templates"));if(templates.getSlots()!=28)templates.setSize(28);owner=t.hasUUID("Owner")?t.getUUID("Owner"):null;required=1;rewardCount=Math.max(1,Math.min(64,t.getInt("RewardCount")));admin=t.getBoolean("Admin");automatic=false;}
 }

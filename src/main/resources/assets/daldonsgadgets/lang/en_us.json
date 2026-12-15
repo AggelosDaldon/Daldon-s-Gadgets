@@ -71,5 +71,14 @@
   "gui.daldonsgadgets.exchange.config_title": "Exchange Configuration",
   "gui.daldonsgadgets.exchange.template_help": "Click with item; right click to clear",
   "gui.daldonsgadgets.exchange.denied": "You cannot configure this station.",
-  "gui.daldonsgadgets.exchange.no_trade": "No accepted items, stock or inventory space."
+  "gui.daldonsgadgets.exchange.no_trade": "No accepted items, stock or inventory space.",
+  "gui.daldonsgadgets.exchange.admin_only": "Configurable by admin only",
+  "gui.daldonsgadgets.exchange.add": "Add Trade",
+  "gui.daldonsgadgets.exchange.edit": "Edit Trade",
+  "gui.daldonsgadgets.exchange.duplicate": "Duplicate",
+  "gui.daldonsgadgets.exchange.delete": "Delete Trade",
+  "gui.daldonsgadgets.exchange.confirm_delete": "Confirm delete",
+  "gui.daldonsgadgets.exchange.ok": "OK",
+  "gui.daldonsgadgets.exchange.cancel": "Cancel",
+  "gui.daldonsgadgets.exchange.bulk_hint": "Shift + Deposit: trade all"
 }
