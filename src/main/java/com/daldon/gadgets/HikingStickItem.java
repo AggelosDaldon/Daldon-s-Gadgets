@@ -35,6 +35,9 @@ import net.minecraftforge.eventbus.api.Event;
 
 @Mod.EventBusSubscriber(modid = Gadgets.ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class HikingStickItem extends SwordItem {
+    // Standard Minecraft gravity: ~2.44 blocks for 0.61, ~3.29 for 0.72.
+    private static final double VAULT_VELOCITY = 0.61;
+    private static final double ENCHANTED_VAULT_VELOCITY = 0.72;
     private static final UUID STEP_ID = UUID.fromString("032e5a89-27da-4529-92a5-27a285d26eab");
     private static final AttributeModifier STEP_BONUS =
             new AttributeModifier(STEP_ID, "daldonsgadgets.hiking_step", 0.4,
@@ -99,7 +102,7 @@ public class HikingStickItem extends SwordItem {
             vx += facing.x / forward * 0.13;
             vz += facing.z / forward * 0.13;
         }
-        player.setDeltaMovement(vx, powerful ? 0.92 : 0.72, vz);
+        player.setDeltaMovement(vx, powerful ? ENCHANTED_VAULT_VELOCITY : VAULT_VELOCITY, vz);
         // Keep the normal ground jump from replacing the vault velocity.
         player.setOnGround(false);
         player.hasImpulse = true;
