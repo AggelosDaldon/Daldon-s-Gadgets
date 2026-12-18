@@ -45,8 +45,8 @@ model["display"]={
  "thirdperson_lefthand":{"rotation":[90,0,0],"translation":[0,1.3,0],"scale":[0.62]*3},
  "firstperson_righthand":{"rotation":[0,-12,-7],"translation":[1.1,0,0],"scale":[0.68]*3},
  "firstperson_lefthand":{"rotation":[0,12,7],"translation":[1.1,0,0],"scale":[0.68]*3},
- "gui":{"rotation":[15,30,-42],"translation":[0,2.1,0],"scale":[0.68]*3},
+ "gui":{"rotation":[15,30,-42],"translation":[3.3,4.6,-0.7],"scale":[0.68]*3},
  "ground":{"rotation":[0,0,0],"translation":[0,4,0],"scale":[0.45]*3},
- "fixed":{"rotation":[0,0,-42],"translation":[0,2.1,0],"scale":[0.68]*3},
+ "fixed":{"rotation":[0,0,-42],"translation":[3.8,4.2,0],"scale":[0.68]*3},
  "head":{"rotation":[0,0,0],"translation":[0,0,0],"scale":[0.5]*3}}
 (root/"hiking_stick.json").write_text(json.dumps(model,indent=2))
