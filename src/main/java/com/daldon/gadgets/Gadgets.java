@@ -3,6 +3,7 @@ package com.daldon.gadgets;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraft.world.level.block.*;
@@ -39,10 +40,14 @@ public final class Gadgets {
     public static final RegistryObject<PortableLadderBlock> PORTABLE_LADDER = BLOCKS.register("portable_ladder", () -> new PortableLadderBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).noOcclusion().strength(0.8F).sound(SoundType.METAL)));
     public static final RegistryObject<Item> PORTABLE_LADDER_ITEM = ITEMS.register("portable_ladder", () -> new BlockItem(PORTABLE_LADDER.get(), new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> TAPE_MEASURE = ITEMS.register("tape_measure", () -> new TapeMeasureItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); }).build());
+    public static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, ID);
+    public static final RegistryObject<Item> HIKING_STICK = ITEMS.register("hiking_stick", HikingStickItem::new);
+    public static final RegistryObject<Enchantment> HIGH_LEAP = ENCHANTMENTS.register("high_leap", HikingStickItem.TrailEnchantment::new);
+    public static final RegistryObject<Enchantment> TRAIL_VAULT = ENCHANTMENTS.register("trail_vault", HikingStickItem.TrailEnchantment::new);
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); }).build());
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus);
+        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus);
         BoardNetwork.init();
     }
 }
