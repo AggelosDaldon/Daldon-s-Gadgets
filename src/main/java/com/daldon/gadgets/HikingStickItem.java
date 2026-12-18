@@ -2,6 +2,8 @@ package com.daldon.gadgets;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -54,6 +56,11 @@ public class HikingStickItem extends SwordItem {
 
     public HikingStickItem() {
         super(WOODEN_STAFF, 3, -3.0F, new Properties());
+    }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new com.daldon.gadgets.client.HikingStickClient());
     }
 
     @SubscribeEvent
