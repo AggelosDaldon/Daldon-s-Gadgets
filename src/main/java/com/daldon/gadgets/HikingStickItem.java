@@ -5,9 +5,9 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -30,7 +30,8 @@ import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.Event;
 
 @Mod.EventBusSubscriber(modid = Gadgets.ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class HikingStickItem extends SwordItem {
@@ -38,8 +39,6 @@ public class HikingStickItem extends SwordItem {
     private static final AttributeModifier STEP_BONUS =
             new AttributeModifier(STEP_ID, "daldonsgadgets.hiking_step", 0.4,
                     AttributeModifier.Operation.ADDITION);
-    private static final ResourceLocation OPTIONAL_SOUND =
-            new ResourceLocation("the_great_outdoors", "hikingstick_use");
 
     private static final Tier WOODEN_STAFF = new Tier() {
         public int getUses() { return 90; }
@@ -67,6 +66,15 @@ public class HikingStickItem extends SwordItem {
         else if (!held && applied) step.removeModifier(STEP_ID);
     }
 
+    // The staff action takes priority over ordinary block interaction.
+    @SubscribeEvent
+    public static void vaultInteraction(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getItemStack().is(Gadgets.HIKING_STICK.get()) && !event.getEntity().isSpectator()) {
+            event.setUseBlock(Event.Result.DENY);
+            event.setUseItem(Event.Result.ALLOW);
+        }
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
@@ -74,14 +82,33 @@ public class HikingStickItem extends SwordItem {
         ItemStack stack = context.getItemInHand();
         if (player.getCooldowns().isOnCooldown(this)) return InteractionResult.FAIL;
         boolean aerial = stack.getEnchantmentLevel(Gadgets.TRAIL_VAULT.get()) > 0;
-        if (!player.onGround() && !aerial) return InteractionResult.PASS;
-        boolean powerful = stack.getEnchantmentLevel(Gadgets.HIGH_LEAP.get()) > 0;
         Level level = context.getLevel();
+        // Slight tolerance for client/server ground-state differences when stepping.
+        boolean grounded = player.onGround()
+                || (player.getDeltaMovement().y <= 0.01
+                && !level.noCollision(player, player.getBoundingBox().move(0, -0.18, 0)));
+        if (!grounded && !aerial) return InteractionResult.PASS;
+
+        boolean powerful = stack.getEnchantmentLevel(Gadgets.HIGH_LEAP.get()) > 0;
         Vec3 motion = player.getDeltaMovement();
-        player.setDeltaMovement(motion.x, powerful ? 0.9 : 0.6, motion.z);
+        // A little forward support helps clear the face of taller ledges.
+        Vec3 facing = player.getLookAngle();
+        double forward = Math.sqrt(facing.x * facing.x + facing.z * facing.z);
+        double vx = motion.x, vz = motion.z;
+        if (forward > 0.15 && motion.horizontalDistanceSqr() < 0.0225) {
+            vx += facing.x / forward * 0.13;
+            vz += facing.z / forward * 0.13;
+        }
+        player.setDeltaMovement(vx, powerful ? 0.92 : 0.72, vz);
+        // Keep the normal ground jump from replacing the vault velocity.
+        player.setOnGround(false);
+        player.hasImpulse = true;
         player.getCooldowns().addCooldown(this, 25);
         if (!level.isClientSide) {
-            player.hurtMarked = true;
+            if (player instanceof ServerPlayer serverPlayer) {
+                // Send the authoritative launch directly to the owning client.
+                serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(player));
+            }
             player.causeFoodExhaustion(powerful ? 0.15F : 0.3F);
             stack.hurtAndBreak(powerful ? 3 : 1, player, p -> p.broadcastBreakEvent(context.getHand()));
             playTap(level, context.getClickedPos());
@@ -96,8 +123,7 @@ public class HikingStickItem extends SwordItem {
     }
 
     private static void playTap(Level level, BlockPos pos) {
-        SoundEvent sound = ForgeRegistries.SOUND_EVENTS.getValue(OPTIONAL_SOUND);
-        if (sound == null) sound = SoundEvents.WOOD_HIT;
+        SoundEvent sound = Gadgets.HIKING_TAP.get();
         level.playSound(null, pos, sound, SoundSource.PLAYERS,
                 0.8F + level.random.nextFloat() * 0.2F,
                 0.8F + level.random.nextFloat() * 0.3F);

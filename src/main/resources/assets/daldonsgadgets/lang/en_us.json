@@ -56,7 +56,8 @@
   "ladder.daldonsgadgets.fold": "Sneak + right-click with empty hands to fold.",
   "item.daldonsgadgets.hiking_stick": "Hiking Stick",
   "item.daldonsgadgets.hiking_stick.step": "Walk up full blocks while holding.",
-  "item.daldonsgadgets.hiking_stick.vault": "Right-click a block to vault upward.",
+  "item.daldonsgadgets.hiking_stick.vault": "Right-click terrain to vault over ledges.",
   "enchantment.daldonsgadgets.high_leap": "High Leap",
-  "enchantment.daldonsgadgets.trail_vault": "Trail Vault"
+  "enchantment.daldonsgadgets.trail_vault": "Trail Vault",
+  "subtitles.daldonsgadgets.hiking_tap": "Hiking stick taps"
 }

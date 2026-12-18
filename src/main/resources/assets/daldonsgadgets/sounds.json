@@ -1,0 +1,10 @@
+{
+  "hiking_tap": {
+    "subtitle": "subtitles.daldonsgadgets.hiking_tap",
+    "sounds": [
+      "daldonsgadgets:hiking/tap1",
+      "daldonsgadgets:hiking/tap2",
+      "daldonsgadgets:hiking/tap3"
+    ]
+  }
+}
