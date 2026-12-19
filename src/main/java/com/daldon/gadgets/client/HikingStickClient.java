@@ -14,10 +14,10 @@ public final class HikingStickClient implements IClientItemExtensions {
             "DALDONS_HIKING_STICK", false, (model, entity, side) -> {
                 boolean right = side == HumanoidArm.RIGHT;
                 ModelPart arm = right ? model.rightArm : model.leftArm;
-                // Extend out from the torso and reach slightly forward.
-                arm.xRot = -0.42F;
-                arm.yRot = right ? -0.06F : 0.06F;
-                arm.zRot = right ? 0.32F : -0.32F;
+                // Reach forward for support; keep the arm close to the side.
+                arm.xRot = -0.90F;
+                arm.yRot = 0.0F;
+                arm.zRot = right ? 0.14F : -0.14F;
             });
 
     @Override
