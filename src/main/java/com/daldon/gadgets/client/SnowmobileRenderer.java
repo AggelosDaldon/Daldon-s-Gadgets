@@ -16,7 +16,7 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
     private final ModelPart body, lamps, lit, leftSki,rightSki,bars;
     private final ModelPart[] wheels=new ModelPart[6], treads=new ModelPart[12];
     public SnowmobileRenderer(EntityRendererProvider.Context ctx){
-        super(ctx);shadowRadius=0.66F;
+        super(ctx);shadowRadius=0.84F;
         MeshDefinition mesh=new MeshDefinition();PartDefinition root=mesh.getRoot();
         PartDefinition b=root.addOrReplaceChild("body",CubeListBuilder.create(),PartPose.ZERO);
         box(b,"track",2,-4.75F,18F,-1F,9.5F,5.25F,18F);
@@ -82,7 +82,7 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
         add(handle,5,-5.3F,-3.0F,-0.5F,10.6F,1.0F,1.0F);
         add(handle,1,-6F,-3.25F,-0.8F,2.8F,1.5F,1.6F);
         add(handle,1,3.2F,-3.25F,-0.8F,2.8F,1.5F,1.6F);
-        root.addOrReplaceChild("bars",handle,PartPose.offset(0,6.0F,-1.2F));
+        root.addOrReplaceChild("bars",handle,PartPose.offset(0,6.0F,-1.0F));
         CubeListBuilder w0=CubeListBuilder.create();
         add(w0,1,-0.8F,-2F,-2F,1.6F,4F,4F);
         add(w0,5,-0.95F,-1.32F,-1.32F,1.9F,2.64F,2.64F);
@@ -149,7 +149,7 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
         pose.mulPose(Axis.YP.rotationDegrees(180F-yaw));
         pose.mulPose(Axis.XP.rotationDegrees(e.terrainPitch(partial)));
         pose.mulPose(Axis.ZP.rotationDegrees(e.terrainRoll(partial)));
-        pose.scale(-1,-1,1);pose.translate(0,-1.5,0);
+        pose.scale(-SnowmobileEntity.MODEL_SCALE,-SnowmobileEntity.MODEL_SCALE,SnowmobileEntity.MODEL_SCALE);pose.translate(0,-1.5,0);
         float steering=e.steer()*0.32F;
         leftSki.yRot=steering;rightSki.yRot=steering;bars.yRot=steering*0.8F;
         var vb=buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
@@ -157,12 +157,12 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
         leftSki.render(pose,vb,light,OverlayTexture.NO_OVERLAY);rightSki.render(pose,vb,light,OverlayTexture.NO_OVERLAY);
         bars.render(pose,vb,light,OverlayTexture.NO_OVERLAY);
         float distance=e.trackDistance(partial);
-        for(ModelPart wheel:wheels){wheel.xRot=distance*16F/2F;wheel.render(pose,vb,light,OverlayTexture.NO_OVERLAY);}
+        for(ModelPart wheel:wheels){wheel.xRot=distance*16F/SnowmobileEntity.MODEL_SCALE/2F;wheel.render(pose,vb,light,OverlayTexture.NO_OVERLAY);}
         // Belt loop: two 19-unit straight sections and two 5.2-unit risers.
         float loop=48.4F;
         for(int i=0;i<treads.length;i++){
             ModelPart t=treads[i];
-            float p=(i*loop/treads.length+distance*16F)%loop;
+            float p=(i*loop/treads.length+distance*16F/SnowmobileEntity.MODEL_SCALE)%loop;
             if(p<0)p+=loop;
             if(p<19){t.y=23.45F;t.z=-1+p;t.xRot=0;}
             else if(p<24.2F){t.y=23.45F-(p-19);t.z=18.4F;t.xRot=1.5708F;}
@@ -176,3 +176,4 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
         super.render(e,yaw,partial,pose,buffers,light);
     }
 }
+

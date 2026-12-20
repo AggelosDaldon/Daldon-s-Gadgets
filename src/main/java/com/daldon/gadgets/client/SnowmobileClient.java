@@ -77,8 +77,8 @@ public final class SnowmobileClient {
         var random=level.random;
         for(int i=0;i<count;i++){
             Vec3 pos=previous.lerp(now,(i+random.nextDouble())/count);
-            double spread=(random.nextDouble()-0.5)*0.92;
-            double rear=0.93+random.nextDouble()*0.22;
+            double spread=(random.nextDouble()-0.5)*1.17;
+            double rear=1.18+random.nextDouble()*0.28;
             double x=pos.x+rearX*rear+sideX*spread;
             double z=pos.z+rearZ*rear+sideZ*spread;
             if(!e.snowAt(x,pos.y,z)&&!e.snowAt(pos.x,pos.y,pos.z))continue;
@@ -102,7 +102,8 @@ public final class SnowmobileClient {
             if(vehicle.isRemoved()||!vehicle.engine()){stop();return;}
             x=vehicle.getX();y=vehicle.getY();z=vehicle.getZ();
             float speed=Math.abs(vehicle.speed());
-            pitch=0.75F+speed*0.9F; volume=0.38F+speed*0.45F;
+            pitch=0.75F+speed*0.58F; volume=0.38F+speed*0.34F;
         }
     }
 }
+

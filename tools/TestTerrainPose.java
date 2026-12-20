@@ -7,6 +7,10 @@ public class TestTerrainPose {
         if(uphill.pitch()<15||uphill.pitch()>18||uphill.roll()!=0)throw new AssertionError("uphill");
         var side=TerrainPose.solve(0,.35,0,.175,1.71,1.12,.56);
         if(side.roll()<15||side.roll()>19)throw new AssertionError("side gradient");
+        if(TerrainPose.downwardFollow(1.02)>.48||TerrainPose.downwardFollow(.1)<=0)throw new AssertionError("downward contact");
+        float offset=TerrainPose.smoothOffset(0,10,9.5,0,.28F);
+        if(Math.abs(offset-.22F)>1e-5)throw new AssertionError("world-space descending smoothing");
         System.out.println("PASS: snow layer support, uphill pitch, side roll");
     }
 }
+

@@ -51,7 +51,7 @@ public final class Gadgets {
     public static final RegistryObject<Enchantment> HIGH_LEAP = ENCHANTMENTS.register("high_leap", HikingStickItem.TrailEnchantment::new);
     public static final RegistryObject<Enchantment> TRAIL_VAULT = ENCHANTMENTS.register("trail_vault", HikingStickItem.TrailEnchantment::new);
     public static final DeferredRegister<EntityType<?>> VEHICLES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
-    public static final RegistryObject<EntityType<SnowmobileEntity>> SNOWMOBILE_ENTITY = VEHICLES.register("snowmobile", () -> EntityType.Builder.<SnowmobileEntity>of(SnowmobileEntity::new, MobCategory.MISC).sized(1.5F,1.3F).clientTrackingRange(10).updateInterval(1).build(ID+":snowmobile"));
+    public static final RegistryObject<EntityType<SnowmobileEntity>> SNOWMOBILE_ENTITY = VEHICLES.register("snowmobile", () -> EntityType.Builder.<SnowmobileEntity>of(SnowmobileEntity::new, MobCategory.MISC).sized(1.75F,1.65F).clientTrackingRange(10).updateInterval(1).build(ID+":snowmobile"));
     public static final RegistryObject<Block> SNOWMOBILE_LIGHT = BLOCKS.register("snowmobile_light", SnowmobileLightBlock::new);
     public static final RegistryObject<Item> SNOWMOBILE = ITEMS.register("snowmobile", SnowmobileItem::new);
     public static final RegistryObject<SoundEvent> SNOWMOBILE_ENGINE = SOUNDS.register("snowmobile_engine", () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID,"snowmobile_engine")));
@@ -62,3 +62,4 @@ public final class Gadgets {
         BoardNetwork.init(); SnowmobileNetwork.init();
     }
 }
+

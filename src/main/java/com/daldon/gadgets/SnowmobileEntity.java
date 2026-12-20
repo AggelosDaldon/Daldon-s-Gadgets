@@ -24,8 +24,8 @@ import net.minecraftforge.network.NetworkHooks;
 
 public final class SnowmobileEntity extends Entity {
     private static final TagKey<Block> SNOW_SURFACES = TagKey.create(Registries.BLOCK, new ResourceLocation(Gadgets.ID,"snowmobile_snow"));
-    public static final int MAX_FUEL = 12000, FUEL_PER_COAL = 1200;
-    private static final EntityDataAccessor<Integer> FUEL = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.INT);
+    public static final float MODEL_SCALE = 1.27F;
+    public static final double SEAT_Y = 0.62, SEAT_Z = 0.43;
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> STEER = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DRIFT = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.BOOLEAN);
@@ -40,7 +40,7 @@ public final class SnowmobileEntity extends Entity {
     private float damage;
     private float trackDistance, previousTrackDistance;
     private final SnowmobilePhysics physics=new SnowmobilePhysics();
-    private double verticalSpeed, recentRise;
+    private double verticalSpeed;
     private Player previousDriver;
     private int controls, lastInput = -100, lerpSteps;
     private double lx,ly,lz;
@@ -52,20 +52,32 @@ public final class SnowmobileEntity extends Entity {
         blocksBuilding = true;
     }
     @Override protected void defineSynchedData() {
-        entityData.define(FUEL,0); entityData.define(SPEED,0F);
+        entityData.define(SPEED,0F);
         entityData.define(STEER,0F); entityData.define(ENGINE,false); entityData.define(DRIFT,false);
         entityData.define(TERRAIN_PITCH,0F);entityData.define(TERRAIN_ROLL,0F);entityData.define(TERRAIN_HEIGHT,0F);entityData.define(HEADLIGHT,false);
     }
-    public int fuel(){ return entityData.get(FUEL); }
-    public void setFuel(int value){ entityData.set(FUEL,Mth.clamp(value,0,MAX_FUEL)); }
     public float speed(){ return entityData.get(SPEED); }
     public float steer(){ return entityData.get(STEER); }
     public boolean drifting(){return entityData.get(DRIFT);}
     public float trackDistance(float partial){return Mth.lerp(partial,previousTrackDistance,trackDistance);}
     public boolean headlightActive(){return entityData.get(HEADLIGHT);}
-    public BlockPos headlightPosition(){
+    public java.util.Set<BlockPos> headlightPositions(){
+        java.util.Set<BlockPos> positions=new java.util.HashSet<>();
         double angle=Math.toRadians(getYRot());
-        return BlockPos.containing(getX()-Math.sin(angle)*1.8,getY()+0.75+entityData.get(TERRAIN_HEIGHT),getZ()+Math.cos(angle)*1.8);
+        double dx=-Math.sin(angle),dz=Math.cos(angle);
+        // Keep a light close to the nose and another farther down the beam.
+        for(double distance:new double[]{1.65,3.8,5.5}){
+            BlockPos base=BlockPos.containing(getX()+dx*distance,getY()+0.65+terrainHeight(1),getZ()+dz*distance);
+            for(int up=0;up<=2;up++){
+                BlockPos pos=base.above(up);
+                if(!level().hasChunkAt(pos))break;
+                BlockState state=level().getBlockState(pos);
+                if(state.isAir()||state.is(Gadgets.SNOWMOBILE_LIGHT.get())){
+                    positions.add(pos);break;
+                }
+            }
+        }
+        return positions;
     }
     public float terrainPitch(float partial){return level().isClientSide?Mth.lerp(partial,prevPitchVisual,pitchVisual):entityData.get(TERRAIN_PITCH);}
     public float terrainRoll(float partial){return level().isClientSide?Mth.lerp(partial,prevRollVisual,rollVisual):entityData.get(TERRAIN_ROLL);}
@@ -96,13 +108,15 @@ public final class SnowmobileEntity extends Entity {
             prevPitchVisual=pitchVisual;prevRollVisual=rollVisual;prevHeightVisual=heightVisual;
             pitchVisual=TerrainPose.approach(pitchVisual,entityData.get(TERRAIN_PITCH),9F);
             rollVisual=TerrainPose.approach(rollVisual,entityData.get(TERRAIN_ROLL),9F);
-            heightVisual=TerrainPose.approach(heightVisual,entityData.get(TERRAIN_HEIGHT),0.14F);
+            double priorBaseY=getY();
             if(lerpSteps>0){
                 setPos(Mth.lerp(1.0/lerpSteps,getX(),lx),Mth.lerp(1.0/lerpSteps,getY(),ly),Mth.lerp(1.0/lerpSteps,getZ(),lz));
                 float yawChange=Mth.wrapDegrees(lyaw-getYRot())/lerpSteps;
                 setYRot(getYRot()+yawChange);
                 setXRot(Mth.lerp(1F/lerpSteps,getXRot(),lpitch)); lerpSteps--;
             }
+            // Smooth the actual world-space chassis height, not just its offset.
+            heightVisual=TerrainPose.smoothOffset(heightVisual,priorBaseY,getY(),entityData.get(TERRAIN_HEIGHT),0.28F);
             return;
         }
         Player driver=driver();
@@ -113,7 +127,7 @@ public final class SnowmobileEntity extends Entity {
         if(driver==null||tickCount-lastInput>12)controls=0;
         boolean water=isInWater();
         if(water && driver!=null && isUnderWater()){ejectPassengers();driver=null;controls=0;}
-        boolean powered=driver!=null && fuel()>0 && !water;
+        boolean powered=driver!=null && !water;
         entityData.set(ENGINE,powered);
         boolean groundBefore=onGround()||level().getBlockCollisions(this,getBoundingBox().move(0,-0.045,0)).iterator().hasNext();
         Block ground=surface();
@@ -121,30 +135,35 @@ public final class SnowmobileEntity extends Entity {
         if(terrain==SnowmobilePhysics.LAND){
             float slipperiness=Mth.clamp((ground.getFriction()-0.6F)/0.4F,0F,1F);
             float grip=1F-slipperiness*(1F-0.64F);
-            terrain=new SnowmobilePhysics.Surface(0.23F,grip*grip,0.025F);
+            terrain=new SnowmobilePhysics.Surface(SnowmobilePhysics.LAND.topSpeed(),grip*grip,0.025F);
         }
         SnowmobilePhysics.Motion motion=physics.tick(terrain,getYRot(),groundBefore,powered,water,controls);
-        if(powered && (controls&3)!=0)setFuel(fuel()-1);
-        else if(powered&&tickCount%5==0)setFuel(fuel()-1);
         setYRot(Mth.wrapDegrees(getYRot()+motion.yawChange()));
         if(driver!=null)driver.setYBodyRot(getYRot());
         entityData.set(STEER,motion.steering());entityData.set(DRIFT,motion.drifting());
-        if(groundBefore)verticalSpeed=-0.13-Math.max(0,-displacementPitch/30.0)*Math.abs(speed())*0.35;
+        if(groundBefore)verticalSpeed=-0.16;
         else verticalSpeed=Math.max(-1.2,verticalSpeed-0.08);
         if(water)verticalSpeed=Math.max(-0.12,verticalSpeed);
         if(isNoGravity())verticalSpeed=0;
         Vec3 before=position();
         setDeltaMovement(motion.x(),verticalSpeed,motion.z());
         move(MoverType.SELF,getDeltaMovement());
+        boolean hitWall=horizontalCollision;
+        // Preserve the ordinary step-up solver, then follow a short drop only
+        // after leaving support. Never inject an upward impulse on a descent.
+        if(groundBefore&&!water&&!isNoGravity()&&!onGround()
+                &&!level().getBlockCollisions(this,getBoundingBox().move(0,-0.045,0)).iterator().hasNext()){
+            double follow=TerrainPose.downwardFollow(Math.hypot(motion.x(),motion.z()));
+            move(MoverType.SELF,new Vec3(0,-follow,0));
+        }
         Vec3 travelled=position().subtract(before);
-        physics.afterMove(travelled.x,travelled.z,horizontalCollision);
+        physics.afterMove(travelled.x,travelled.z,hitWall);
         boolean groundAfter=onGround()||level().getBlockCollisions(this,getBoundingBox().move(0,-0.045,0)).iterator().hasNext();
         double landingSpeed=verticalSpeed;
-        if(groundBefore&&!groundAfter)verticalSpeed=Math.min(Math.max(0,recentRise),Math.abs(physics.engineSpeed())*0.45F);
-        else if(groundAfter)verticalSpeed=0;
+        if(groundAfter)verticalSpeed=0;
+        else if(groundBefore)verticalSpeed=Math.min(-0.16,travelled.y);
         else if(verticalCollision)verticalSpeed=Math.min(0,verticalSpeed);
-        recentRise=Math.max(0,travelled.y);
-        if((groundAfter&&Math.abs(physics.actualSpeed())>0.02F)||tickCount%4==0){
+        if(Math.abs(physics.actualSpeed())>0.02F||!groundAfter||tickCount%4==0){
             SnowmobileDisplacement.Sample contact=SnowmobileDisplacement.scan(level(),this);
             TerrainPose.Pose target=contact.pose();
             if(contact.anyGround()){
@@ -157,7 +176,7 @@ public final class SnowmobileEntity extends Entity {
                 displacementHeight=TerrainPose.approach(displacementHeight,0,0.10F);
             }
             if(contact.allGround()&&!allContacts&&landingSpeed<-0.21){
-                bounce=(float)Math.min(0.13,-landingSpeed*0.15);
+                bounce=(float)Math.min(0.045,-landingSpeed*0.07);
                 level().playSound(null,blockPosition(),net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_CLOSE,net.minecraft.sounds.SoundSource.NEUTRAL,0.35F,0.68F);
             }
             allContacts=contact.allGround();
@@ -166,19 +185,20 @@ public final class SnowmobileEntity extends Entity {
         entityData.set(TERRAIN_PITCH,displacementPitch);
         entityData.set(TERRAIN_ROLL,displacementRoll);
         entityData.set(TERRAIN_HEIGHT,displacementHeight-bounce);
-        boolean night=powered&&level().isNight();
+        long time=level().getDayTime()%24000L;
+        boolean night=powered&&level().dimensionType().hasSkyLight()&&(time>=12500&&time<=23500);
         entityData.set(HEADLIGHT,night);
-        if(night&&tickCount%3==0){
-            BlockPos lamp=headlightPosition();
-            if(level().hasChunkAt(lamp)&&level().getBlockState(lamp).isAir()){
-                level().setBlock(lamp,Gadgets.SNOWMOBILE_LIGHT.get().defaultBlockState(),Block.UPDATE_ALL);
+        if(night){
+            for(BlockPos lamp:headlightPositions()){
+                if(level().getBlockState(lamp).isAir())
+                    level().setBlock(lamp,Gadgets.SNOWMOBILE_LIGHT.get().defaultBlockState(),Block.UPDATE_ALL);
             }
         }
         float v=physics.actualSpeed();
         entityData.set(SPEED,v);
         setDeltaMovement(travelled.x,verticalSpeed,travelled.z);
         if(driver!=null && tickCount%10==0)
-            driver.displayClientMessage(Component.translatable("snowmobile.daldonsgadgets.hud",Math.round(Math.abs(v)*72),Math.round(fuel()*100F/MAX_FUEL)),true);
+            driver.displayClientMessage(Component.translatable("snowmobile.daldonsgadgets.hud",Math.round(Math.abs(v)*72)),true);
     }
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps,boolean teleport){
         if(teleport){setPos(x,y,z);setYRot(yaw);setXRot(pitch);lerpSteps=0;return;}
@@ -192,7 +212,7 @@ public final class SnowmobileEntity extends Entity {
         if(!hasPassenger(passenger))return;
         // Rotate the seat anchor with the chassis before transforming to world yaw.
         double roll=Math.toRadians(terrainRoll(1)),pitch=Math.toRadians(terrainPitch(1));
-        double y=0.72+passenger.getMyRidingOffset(),z=0.20;
+        double y=SEAT_Y,z=SEAT_Z;
         double x=-Math.sin(roll)*y;y*=Math.cos(roll);
         double yp=y*Math.cos(pitch)-z*Math.sin(pitch);
         double zp=y*Math.sin(pitch)+z*Math.cos(pitch);
@@ -201,21 +221,11 @@ public final class SnowmobileEntity extends Entity {
             getY()+terrainHeight(1)+yp,getZ()-Math.sin(rad)*x+Math.cos(rad)*zp);
     }
     private ItemStack asItem(){
-        ItemStack stack=new ItemStack(Gadgets.SNOWMOBILE.get());stack.getOrCreateTag().putInt("Fuel",fuel());return stack;
+        return new ItemStack(Gadgets.SNOWMOBILE.get());
     }
     @Override public ItemStack getPickResult(){return asItem();}
     @Override public InteractionResult interact(Player player,InteractionHand hand){
         ItemStack held=player.getItemInHand(hand);
-        if(held.is(Items.COAL)||held.is(Items.CHARCOAL)){
-            if(!level().isClientSide){
-                if(fuel()<=MAX_FUEL-FUEL_PER_COAL){
-                    setFuel(fuel()+FUEL_PER_COAL);if(!player.getAbilities().instabuild)held.shrink(1);
-                    player.displayClientMessage(Component.translatable("snowmobile.daldonsgadgets.fueled",Math.round(fuel()*100F/MAX_FUEL)),true);
-                    level().playSound(null,blockPosition(),net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_CLOSE,net.minecraft.sounds.SoundSource.PLAYERS,0.6F,1.3F);
-                }else player.displayClientMessage(Component.translatable("snowmobile.daldonsgadgets.full"),true);
-            }
-            return InteractionResult.sidedSuccess(level().isClientSide);
-        }
         if(player.isShiftKeyDown()&&held.isEmpty()&&!isVehicle()&&Math.abs(speed())<0.03F){
             if(!level().isClientSide && player.mayBuild()){
                 ItemStack stack=asItem(); if(!player.addItem(stack))player.drop(stack,false);discard();
@@ -242,7 +252,8 @@ public final class SnowmobileEntity extends Entity {
         }
         return true;
     }
-    @Override protected void readAdditionalSaveData(CompoundTag tag){setFuel(tag.getInt("Fuel"));damage=tag.getFloat("Damage");}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){tag.putInt("Fuel",fuel());tag.putFloat("Damage",damage);}
+    @Override protected void readAdditionalSaveData(CompoundTag tag){damage=tag.getFloat("Damage");}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){tag.putFloat("Damage",damage);}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }
+

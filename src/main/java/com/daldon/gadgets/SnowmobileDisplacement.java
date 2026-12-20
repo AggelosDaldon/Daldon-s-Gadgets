@@ -12,12 +12,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Terrain-contact scan at skis and track, including snow layer visual surfaces. */
 public final class SnowmobileDisplacement {
     private static final double STEP=1.0/20.0;
-    private static final double FRONT=0.83, REAR=-0.88, FRONT_X=0.56, REAR_X=0.28;
+    private static final double FRONT=0.83*SnowmobileEntity.MODEL_SCALE, REAR=-0.88*SnowmobileEntity.MODEL_SCALE, FRONT_X=0.56*SnowmobileEntity.MODEL_SCALE, REAR_X=0.28*SnowmobileEntity.MODEL_SCALE;
     private record Contact(double height,boolean grounded){}
     public record Sample(TerrainPose.Pose pose,boolean anyGround,boolean allGround){}
     public static Sample scan(Level level,SnowmobileEntity entity){
         Vec3 center=entity.position();
-        AABB region=new AABB(center.x-1.6,center.y-1.45,center.z-1.6,center.x+1.6,center.y+1.15,center.z+1.6);
+        AABB region=new AABB(center.x-2.0,center.y-1.55,center.z-2.0,center.x+2.0,center.y+1.15,center.z+2.0);
         List<AABB> colliders=new ArrayList<>();
         for(VoxelShape shape:level.getBlockCollisions(entity,region))colliders.addAll(shape.toAabbs());
         // Vanilla collision omits the upper 1/8 block of a snow layer. Its visible
@@ -53,8 +53,15 @@ public final class SnowmobileDisplacement {
             y-=STEP*1.5;
             double top=Double.NEGATIVE_INFINITY;
             for(AABB b:colliders){
-                if(x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ&&y>=b.minY-.10&&y<=b.maxY
+                if(x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ&&y>=b.minY-.10&&y<=b.maxY+.15
                         &&b.maxY-y<=stepHeight+STEP*1.5)top=Math.max(top,b.maxY);
+            }
+            if(!Double.isFinite(top)&&i==n){
+                // Support immediately below the ski at a sharp downhill edge.
+                for(AABB b:colliders){
+                    if(x>=b.minX&&x<=b.maxX&&z>=b.minZ&&z<=b.maxZ
+                            &&b.maxY<=y&&b.maxY>=center.y-1.15)top=Math.max(top,b.maxY);
+                }
             }
             supported=Double.isFinite(top);
             if(supported)y=top;
@@ -64,3 +71,4 @@ public final class SnowmobileDisplacement {
         return new Contact(h,supported);
     }
 }
+

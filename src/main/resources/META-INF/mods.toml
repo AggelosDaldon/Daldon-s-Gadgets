@@ -3,7 +3,7 @@ loaderVersion="[47,48)"
 license="All Rights Reserved"
 [[mods]]
 modId="daldonsgadgets"
-version="0.7.4"
+version="0.7.5"
 displayName="Daldon's Gadgets"
 authors="AggelosDaldon"
 description='''Decorative and practical gadgets for your Minecraft home.'''
@@ -19,3 +19,4 @@ mandatory=true
 versionRange="[1.20.1,1.20.2)"
 ordering="NONE"
 side="BOTH"
+

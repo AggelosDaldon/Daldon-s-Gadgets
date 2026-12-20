@@ -8,9 +8,9 @@ package com.daldon.gadgets;
  */
 public final class SnowmobilePhysics {
     public record Surface(float topSpeed, float grip, float rollingDrag) {}
-    public static final Surface SNOW = new Surface(0.55F,0.82F,0.018F);
-    public static final Surface ICE = new Surface(0.69F,0.32F,0.007F);
-    public static final Surface LAND = new Surface(0.23F,0.95F,0.025F);
+    public static final Surface SNOW = new Surface(1.02F,0.82F,0.018F);
+    public static final Surface ICE = new Surface(1.20F,0.32F,0.007F);
+    public static final Surface LAND = new Surface(0.40F,0.95F,0.025F);
     public record Motion(double x,double z,float yawChange,float steering,boolean drifting) {}
     private float engine, steering, angular, boost;
     private double vx,vz;
@@ -28,7 +28,7 @@ public final class SnowmobilePhysics {
     // Automobility's inverse-speed acceleration curve, scaled for tracked snow vehicles.
     private static float acceleration(float speed){
         float torque=0.76F;
-        return (1F/(300F*Math.max(0,speed)+18.5F-5.3F*torque))*(0.9F*(torque+1F)/2F);
+        return (1F/(170F*Math.max(0,speed)+18.5F-5.3F*torque))*(1.65F*(torque+1F)/2F);
     }
 
     public Motion tick(Surface surface, float yaw, boolean ground, boolean powered, boolean water, int keys){
@@ -68,7 +68,7 @@ public final class SnowmobilePhysics {
             if(engine>cap)engine=approach(engine,cap,0.035F);
             if(engine<-cap*0.39F)engine=approach(engine,-cap*0.39F,0.035F);
             float signedDirection=engine<0?-1F:1F;
-            float steerTarget=steering*(2F+4F*Math.abs(engine))*signedDirection;
+            float steerTarget=steering*(2F+3F*Math.min(0.8F,Math.abs(engine)))*signedDirection;
             if(drifting)steerTarget=driftDirection*(3.0F+2.2F*steering*driftDirection);
             if(Math.abs(engine)<0.012F)steerTarget=0;
             float angularResponse=0.40F+0.60F*grip;
@@ -99,3 +99,4 @@ public final class SnowmobilePhysics {
         return engine<0?-magnitude:magnitude;
     }
 }
+

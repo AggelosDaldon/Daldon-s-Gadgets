@@ -17,7 +17,7 @@ public final class SnowmobileItem extends Item {
         SnowmobileEntity e=Gadgets.SNOWMOBILE_ENTITY.get().create(l);
         if(e==null)return InteractionResult.FAIL;
         e.setPos(c.getClickedPos().getX()+0.5,c.getClickLocation().y+0.015,c.getClickedPos().getZ()+0.5);
-        e.setYRot(c.getPlayer().getYRot()); e.setFuel(c.getItemInHand().hasTag()?c.getItemInHand().getTag().getInt("Fuel"):0);
+        e.setYRot(c.getPlayer().getYRot());
         if(!l.noCollision(e))return InteractionResult.FAIL;
         if(!l.addFreshEntity(e))return InteractionResult.FAIL;
         l.gameEvent(c.getPlayer(),GameEvent.ENTITY_PLACE,e.position());
@@ -26,7 +26,6 @@ public final class SnowmobileItem extends Item {
     }
     @Override public void appendHoverText(ItemStack s,Level l,List<Component> lines,TooltipFlag f){
         lines.add(Component.translatable("snowmobile.daldonsgadgets.tooltip").withStyle(ChatFormatting.GRAY));
-        int fuel=s.hasTag()?s.getTag().getInt("Fuel"):0;
-        lines.add(Component.translatable("snowmobile.daldonsgadgets.fueled",Math.round(fuel*100F/SnowmobileEntity.MAX_FUEL)).withStyle(ChatFormatting.GRAY));
     }
 }
+

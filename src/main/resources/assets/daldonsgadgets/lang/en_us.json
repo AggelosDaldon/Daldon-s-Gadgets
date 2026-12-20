@@ -62,10 +62,8 @@
   "subtitles.daldonsgadgets.hiking_tap": "Hiking stick taps",
   "item.daldonsgadgets.snowmobile": "Snowmobile",
   "entity.daldonsgadgets.snowmobile": "Snowmobile",
-  "snowmobile.daldonsgadgets.hud": "Speed: %s km/h  |  Fuel: %s%%",
+  "snowmobile.daldonsgadgets.hud": "Speed: %s km/h",
   "snowmobile.daldonsgadgets.controls": "W: accelerate • S: brake/reverse • A/D: steer • Space + turn: drift • Shift: dismount",
-  "snowmobile.daldonsgadgets.fueled": "Fuel: %s%%",
-  "snowmobile.daldonsgadgets.full": "Fuel tank is full",
-  "snowmobile.daldonsgadgets.tooltip": "Refuel with coal or charcoal. Sneak + empty-hand right-click to pick up.",
+  "snowmobile.daldonsgadgets.tooltip": "No fuel required. Sneak + empty-hand right-click to pick up.",
   "subtitles.daldonsgadgets.snowmobile_engine": "Snowmobile engine"
 }

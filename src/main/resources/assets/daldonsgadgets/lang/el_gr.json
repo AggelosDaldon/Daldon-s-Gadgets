@@ -62,10 +62,8 @@
   "subtitles.daldonsgadgets.hiking_tap": "Χτύπημα μπαστουνιού",
   "item.daldonsgadgets.snowmobile": "Snowmobile",
   "entity.daldonsgadgets.snowmobile": "Snowmobile",
-  "snowmobile.daldonsgadgets.hud": "Ταχύτητα: %s km/h  |  Καύσιμο: %s%%",
+  "snowmobile.daldonsgadgets.hud": "Ταχύτητα: %s km/h",
   "snowmobile.daldonsgadgets.controls": "W: γκάζι • S: φρένο/όπισθεν • A/D: στροφή • Space + στροφή: drift • Shift: αποβίβαση",
-  "snowmobile.daldonsgadgets.fueled": "Καύσιμο: %s%%",
-  "snowmobile.daldonsgadgets.full": "Το ντεπόζιτο είναι γεμάτο",
-  "snowmobile.daldonsgadgets.tooltip": "Ανεφοδίασε με κάρβουνο. Shift + δεξί κλικ με άδειο χέρι για συλλογή.",
+  "snowmobile.daldonsgadgets.tooltip": "Δεν χρειάζεται καύσιμο. Shift + δεξί κλικ με άδειο χέρι για συλλογή.",
   "subtitles.daldonsgadgets.snowmobile_engine": "Κινητήρας Snowmobile"
 }
