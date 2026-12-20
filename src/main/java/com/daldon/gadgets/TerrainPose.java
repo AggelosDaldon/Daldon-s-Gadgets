@@ -12,8 +12,9 @@ public final class TerrainPose {
         double hi=Math.max(Math.max(fl,fr),Math.max(rl,rr));
         return new Pose(pitch,roll,clamp((float)((lo+hi)*0.5),-.40F,.42F));
     }
-    public static double downwardFollow(double horizontalSpeed){
-        return Math.max(.18,Math.min(.48,horizontalSpeed*.42));
+    public static final double MAX_STEP_DOWN=1.02;
+    public static boolean isStepDown(double distance){
+        return Double.isFinite(distance)&&distance>=0&&distance<=MAX_STEP_DOWN;
     }
     public static float smoothOffset(float previous,double previousBase,double newBase,float target,float step){
         float relative=(float)(previousBase+previous-newBase);

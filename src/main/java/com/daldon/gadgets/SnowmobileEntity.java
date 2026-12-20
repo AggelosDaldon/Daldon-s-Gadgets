@@ -20,6 +20,8 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
 
 public final class SnowmobileEntity extends Entity {
@@ -41,6 +43,7 @@ public final class SnowmobileEntity extends Entity {
     private float trackDistance, previousTrackDistance;
     private final SnowmobilePhysics physics=new SnowmobilePhysics();
     private double verticalSpeed;
+    private Block lastSurface=Blocks.SNOW_BLOCK;
     private Player previousDriver;
     private int controls, lastInput = -100, lerpSteps;
     private double lx,ly,lz;
@@ -89,9 +92,43 @@ public final class SnowmobileEntity extends Entity {
         if(driver()==sender){ controls=mask & 31; lastInput=tickCount; }
     }
     private Block surface(){
-        Block feet=level().getBlockState(blockPosition()).getBlock();
-        return snow(feet) ? feet
-                : level().getBlockState(BlockPos.containing(getX(),getY()-0.12,getZ())).getBlock();
+        // Sample the contact footprint, not just the center point. The center
+        // can be over air while the track is still supporting the vehicle.
+        Block fallback=null;
+        int[][] probes={{0,0},{1,0},{-1,0},{0,1},{0,-1}};
+        for(int[] probe:probes){
+            double x=getX()+probe[0]*0.55,z=getZ()+probe[1]*0.55;
+            for(double depth:new double[]{0.03,-0.13,-0.55,-1.05}){
+                BlockPos pos=BlockPos.containing(x,getY()+depth,z);
+                BlockState state=level().getBlockState(pos);
+                if(isSnowSurface(state)||ice(state.getBlock()))return state.getBlock();
+                if(!state.isAir()&&!state.getCollisionShape(level(),pos).isEmpty()){
+                    if(fallback==null)fallback=state.getBlock();
+                    break;
+                }
+            }
+        }
+        if(fallback!=null)lastSurface=fallback;
+        return lastSurface;
+    }
+    private boolean supported(){
+        return level().getBlockCollisions(this,getBoundingBox().move(0,-0.045,0)).iterator().hasNext();
+    }
+    // Distance to a genuine solid contact below the chassis. A one-block
+    // step down is terrain-following; a cliff remains a normal fall.
+    private double supportDrop(double maxDrop){
+        AABB box=getBoundingBox();
+        AABB sweep=box.expandTowards(0,-maxDrop-0.002,0);
+        double top=Double.NEGATIVE_INFINITY;
+        for(VoxelShape shape:level().getBlockCollisions(this,sweep)){
+            for(AABB b:shape.toAabbs()){
+                if(b.maxX>box.minX+1e-5&&b.minX<box.maxX-1e-5
+                        &&b.maxZ>box.minZ+1e-5&&b.minZ<box.maxZ-1e-5
+                        &&b.maxY<=box.minY+1e-5&&b.maxY>=box.minY-maxDrop-1e-5)
+                    top=Math.max(top,b.maxY);
+            }
+        }
+        return Double.isFinite(top)?Math.max(0,box.minY-top):Double.POSITIVE_INFINITY;
     }
     private boolean snow(Block b){return isSnowSurface(b.defaultBlockState());}
     public boolean snowAt(double x,double y,double z){
@@ -116,7 +153,7 @@ public final class SnowmobileEntity extends Entity {
                 setXRot(Mth.lerp(1F/lerpSteps,getXRot(),lpitch)); lerpSteps--;
             }
             // Smooth the actual world-space chassis height, not just its offset.
-            heightVisual=TerrainPose.smoothOffset(heightVisual,priorBaseY,getY(),entityData.get(TERRAIN_HEIGHT),0.28F);
+            heightVisual=TerrainPose.smoothOffset(heightVisual,priorBaseY,getY(),entityData.get(TERRAIN_HEIGHT),0.40F);
             return;
         }
         Player driver=driver();
@@ -129,39 +166,51 @@ public final class SnowmobileEntity extends Entity {
         if(water && driver!=null && isUnderWater()){ejectPassengers();driver=null;controls=0;}
         boolean powered=driver!=null && !water;
         entityData.set(ENGINE,powered);
-        boolean groundBefore=onGround()||level().getBlockCollisions(this,getBoundingBox().move(0,-0.045,0)).iterator().hasNext();
+        boolean groundBefore=supported();
+        boolean nearSupport=!groundBefore&&!water&&!isNoGravity()&&TerrainPose.isStepDown(supportDrop(TerrainPose.MAX_STEP_DOWN));
         Block ground=surface();
+        lastSurface=ground;
         SnowmobilePhysics.Surface terrain=ice(ground)?SnowmobilePhysics.ICE:snow(ground)?SnowmobilePhysics.SNOW:SnowmobilePhysics.LAND;
         if(terrain==SnowmobilePhysics.LAND){
             float slipperiness=Mth.clamp((ground.getFriction()-0.6F)/0.4F,0F,1F);
-            float grip=1F-slipperiness*(1F-0.64F);
-            terrain=new SnowmobilePhysics.Surface(SnowmobilePhysics.LAND.topSpeed(),grip*grip,0.025F);
+            float grip=1F-slipperiness*(1F-0.84F);
+            terrain=new SnowmobilePhysics.Surface(SnowmobilePhysics.LAND.topSpeed(),grip*grip,SnowmobilePhysics.LAND.rollingDrag());
         }
-        SnowmobilePhysics.Motion motion=physics.tick(terrain,getYRot(),groundBefore,powered,water,controls);
+        SnowmobilePhysics.Motion motion=physics.tick(terrain,getYRot(),groundBefore||nearSupport,powered,water,controls);
         setYRot(Mth.wrapDegrees(getYRot()+motion.yawChange()));
         if(driver!=null)driver.setYBodyRot(getYRot());
         entityData.set(STEER,motion.steering());entityData.set(DRIFT,motion.drifting());
-        if(groundBefore)verticalSpeed=-0.16;
+        if(groundBefore||nearSupport)verticalSpeed=-0.10;
         else verticalSpeed=Math.max(-1.2,verticalSpeed-0.08);
         if(water)verticalSpeed=Math.max(-0.12,verticalSpeed);
         if(isNoGravity())verticalSpeed=0;
         Vec3 before=position();
+        // Smaller horizontal collision steps keep fast travel from skipping
+        // short ledges. The vanilla step-up solver still handles climbing.
         setDeltaMovement(motion.x(),verticalSpeed,motion.z());
-        move(MoverType.SELF,getDeltaMovement());
-        boolean hitWall=horizontalCollision;
-        // Preserve the ordinary step-up solver, then follow a short drop only
-        // after leaving support. Never inject an upward impulse on a descent.
-        if(groundBefore&&!water&&!isNoGravity()&&!onGround()
-                &&!level().getBlockCollisions(this,getBoundingBox().move(0,-0.045,0)).iterator().hasNext()){
-            double follow=TerrainPose.downwardFollow(Math.hypot(motion.x(),motion.z()));
-            move(MoverType.SELF,new Vec3(0,-follow,0));
+        int substeps=Math.max(1,(int)Math.ceil(Math.hypot(motion.x(),motion.z())/0.55));
+        boolean hitWall=false, followedGround=groundBefore||nearSupport;
+        for(int i=0;i<substeps;i++){
+            double dy=followedGround&&!water&&!isNoGravity()?-0.10:verticalSpeed/substeps;
+            move(MoverType.SELF,new Vec3(motion.x()/substeps,dy,motion.z()/substeps));
+            hitWall|=horizontalCollision;
+            boolean hasSupport=supported();
+            if(followedGround&&!water&&!isNoGravity()&&!hasSupport){
+                double drop=supportDrop(TerrainPose.MAX_STEP_DOWN);
+                if(TerrainPose.isStepDown(drop)&&drop>0.001){
+                    move(MoverType.SELF,new Vec3(0,-drop-0.002,0));
+                    hasSupport=supported();
+                }
+            }
+            followedGround=hasSupport;
+            if(hitWall)break;
         }
         Vec3 travelled=position().subtract(before);
         physics.afterMove(travelled.x,travelled.z,hitWall);
-        boolean groundAfter=onGround()||level().getBlockCollisions(this,getBoundingBox().move(0,-0.045,0)).iterator().hasNext();
+        boolean groundAfter=followedGround;
         double landingSpeed=verticalSpeed;
         if(groundAfter)verticalSpeed=0;
-        else if(groundBefore)verticalSpeed=Math.min(-0.16,travelled.y);
+        else if(groundBefore||nearSupport)verticalSpeed=-0.10;
         else if(verticalCollision)verticalSpeed=Math.min(0,verticalSpeed);
         if(Math.abs(physics.actualSpeed())>0.02F||!groundAfter||tickCount%4==0){
             SnowmobileDisplacement.Sample contact=SnowmobileDisplacement.scan(level(),this);
@@ -169,13 +218,16 @@ public final class SnowmobileEntity extends Entity {
             if(contact.anyGround()){
                 displacementPitch=TerrainPose.approach(displacementPitch,target.pitch(),9F);
                 displacementRoll=TerrainPose.approach(displacementRoll,target.roll(),9F);
-                displacementHeight=TerrainPose.approach(displacementHeight,target.height(),0.12F);
+                // Do not keep a stale negative contact offset after the
+                // chassis itself has descended onto the lower block.
+                if(travelled.y < -0.15 && groundAfter)displacementHeight=target.height();
+                else displacementHeight=TerrainPose.approach(displacementHeight,target.height(),0.24F);
             }else{
                 displacementPitch=TerrainPose.approach(displacementPitch,0,3F);
                 displacementRoll=TerrainPose.approach(displacementRoll,0,3F);
                 displacementHeight=TerrainPose.approach(displacementHeight,0,0.10F);
             }
-            if(contact.allGround()&&!allContacts&&landingSpeed<-0.21){
+            if(contact.allGround()&&!allContacts&&!groundBefore&&!nearSupport&&landingSpeed<-0.32){
                 bounce=(float)Math.min(0.045,-landingSpeed*0.07);
                 level().playSound(null,blockPosition(),net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_CLOSE,net.minecraft.sounds.SoundSource.NEUTRAL,0.35F,0.68F);
             }
@@ -202,7 +254,7 @@ public final class SnowmobileEntity extends Entity {
     }
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps,boolean teleport){
         if(teleport){setPos(x,y,z);setYRot(yaw);setXRot(pitch);lerpSteps=0;return;}
-        lx=x;ly=y;lz=z;lyaw=yaw;lpitch=pitch;lerpSteps=Math.max(1,steps);
+        lx=x;ly=y;lz=z;lyaw=yaw;lpitch=pitch;lerpSteps=Math.max(1,Math.min(2,steps));
     }
     @Override public boolean isPickable(){return !isRemoved();}
     @Override public boolean canBeCollidedWith(){return !isRemoved();}
