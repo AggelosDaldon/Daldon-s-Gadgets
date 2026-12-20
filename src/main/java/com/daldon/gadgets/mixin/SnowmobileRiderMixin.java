@@ -19,9 +19,9 @@ public abstract class SnowmobileRiderMixin {
         float turn=sled.steer()*0.256F;
         gadgets$aim(model.rightArm,-1,turn);
         gadgets$aim(model.leftArm,1,turn);
-        model.rightLeg.xRot=-1.12F;model.leftLeg.xRot=-1.12F;
-        model.rightLeg.yRot=0.20F;model.leftLeg.yRot=-0.20F;
-        model.rightLeg.zRot=0.09F;model.leftLeg.zRot=-0.09F;
+        model.rightLeg.xRot=-0.30F;model.leftLeg.xRot=-0.30F;
+        model.rightLeg.yRot=0;model.leftLeg.yRot=0;
+        model.rightLeg.zRot=0.60F;model.leftLeg.zRot=-0.60F;
     }
     @Unique private static void gadgets$aim(net.minecraft.client.model.geom.ModelPart arm,int side,float turn){
         // Grip centers relative to the steering pivot, transformed to player pixels.
@@ -31,9 +31,9 @@ public abstract class SnowmobileRiderMixin {
         double x=gripX*scale-arm.x;
         double y=(3.5-24)*scale+SnowmobileEntity.SEAT_Y*16/0.9375+24-arm.y;
         double z=gripZ*scale-SnowmobileEntity.SEAT_Z*16/0.9375-arm.z;
-        arm.xRot=(float)Math.atan2(z,y);
+        arm.xRot=(float)Math.atan2(z,Math.hypot(x,y));
         arm.yRot=0;
-        arm.zRot=(float)-Math.atan2(x,Math.hypot(y,z));
+        arm.zRot=(float)-Math.atan2(x,y);
     }
 }
 
