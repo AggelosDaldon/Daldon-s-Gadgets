@@ -59,5 +59,13 @@
   "item.daldonsgadgets.hiking_stick.vault": "Δεξί κλικ στο έδαφος για ενισχυμένο άλμα.",
   "enchantment.daldonsgadgets.high_leap": "Υψηλό άλμα",
   "enchantment.daldonsgadgets.trail_vault": "Εναέριο άλμα",
-  "subtitles.daldonsgadgets.hiking_tap": "Χτύπημα μπαστουνιού"
+  "subtitles.daldonsgadgets.hiking_tap": "Χτύπημα μπαστουνιού",
+  "item.daldonsgadgets.snowmobile": "Snowmobile",
+  "entity.daldonsgadgets.snowmobile": "Snowmobile",
+  "snowmobile.daldonsgadgets.hud": "Ταχύτητα: %s km/h  |  Καύσιμο: %s%%",
+  "snowmobile.daldonsgadgets.controls": "W/S: μπροστά/όπισθεν • A/D: στροφή • Space: φρένο • Shift: αποβίβαση",
+  "snowmobile.daldonsgadgets.fueled": "Καύσιμο: %s%%",
+  "snowmobile.daldonsgadgets.full": "Το ντεπόζιτο είναι γεμάτο",
+  "snowmobile.daldonsgadgets.tooltip": "Ανεφοδίασε με κάρβουνο. Shift + δεξί κλικ με άδειο χέρι για συλλογή.",
+  "subtitles.daldonsgadgets.snowmobile_engine": "Κινητήρας Snowmobile"
 }

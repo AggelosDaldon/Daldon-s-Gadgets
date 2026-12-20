@@ -33,7 +33,7 @@ public final class SnowmobileEntity extends Entity {
 
     public SnowmobileEntity(EntityType<? extends SnowmobileEntity> type, Level level) {
         super(type, level);
-        setMaxUpStep(0.7F);
+        setMaxUpStep(1.0F);
         blocksBuilding = true;
     }
     @Override protected void defineSynchedData() {
