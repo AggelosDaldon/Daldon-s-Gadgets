@@ -1,13 +1,14 @@
 package com.daldon.gadgets;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.*;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 
 public final class SnowmobileEntity extends Entity {
+    private static final TagKey<Block> SNOW_SURFACES = TagKey.create(Registries.BLOCK, new ResourceLocation(Gadgets.ID,"snowmobile_snow"));
     public static final int MAX_FUEL = 12000, FUEL_PER_COAL = 1200;
     private static final EntityDataAccessor<Integer> FUEL = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.FLOAT);
@@ -28,6 +30,7 @@ public final class SnowmobileEntity extends Entity {
     private static final EntityDataAccessor<Boolean> DRIFT = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ENGINE = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.BOOLEAN);
     private float damage;
+    private float trackDistance, previousTrackDistance;
     private final SnowmobilePhysics physics=new SnowmobilePhysics();
     private double verticalSpeed, recentRise;
     private Player previousDriver;
@@ -49,6 +52,7 @@ public final class SnowmobileEntity extends Entity {
     public float speed(){ return entityData.get(SPEED); }
     public float steer(){ return entityData.get(STEER); }
     public boolean drifting(){return entityData.get(DRIFT);}
+    public float trackDistance(float partial){return Mth.lerp(partial,previousTrackDistance,trackDistance);}
     public boolean engine(){ return entityData.get(ENGINE); }
     public Player driver(){ return getFirstPassenger() instanceof Player p ? p : null; }
     public void input(Player sender,int mask) {
@@ -59,11 +63,18 @@ public final class SnowmobileEntity extends Entity {
         return snow(feet) ? feet
                 : level().getBlockState(BlockPos.containing(getX(),getY()-0.12,getZ())).getBlock();
     }
-    private boolean snow(Block b){return b instanceof SnowLayerBlock||b==Blocks.SNOW_BLOCK||b==Blocks.POWDER_SNOW;}
+    private boolean snow(Block b){return b instanceof SnowLayerBlock||b.defaultBlockState().is(SNOW_SURFACES);}
+    public boolean snowAt(double x,double y,double z){
+        for(double depth:new double[]{0.02,-0.16,-0.45}){
+            if(snow(level().getBlockState(BlockPos.containing(x,y+depth,z)).getBlock()))return true;
+        }
+        return false;
+    }
     private boolean ice(Block b){return b==Blocks.ICE||b==Blocks.PACKED_ICE||b==Blocks.BLUE_ICE||b==Blocks.FROSTED_ICE;}
     @Override public void tick(){
         super.tick();
         if(level().isClientSide){
+            previousTrackDistance=trackDistance;trackDistance+=speed();
             if(lerpSteps>0){
                 setPos(Mth.lerp(1.0/lerpSteps,getX(),lx),Mth.lerp(1.0/lerpSteps,getY(),ly),Mth.lerp(1.0/lerpSteps,getZ(),lz));
                 float yawChange=Mth.wrapDegrees(lyaw-getYRot())/lerpSteps;
@@ -115,12 +126,8 @@ public final class SnowmobileEntity extends Entity {
         float v=physics.actualSpeed();
         entityData.set(SPEED,v);
         setDeltaMovement(travelled.x,verticalSpeed,travelled.z);
-        double radians=Math.toRadians(getYRot());
         if(driver!=null && tickCount%10==0)
             driver.displayClientMessage(Component.translatable("snowmobile.daldonsgadgets.hud",Math.round(Math.abs(v)*72),Math.round(fuel()*100F/MAX_FUEL)),true);
-        if(snow(ground)&&Math.abs(v)>0.12F&&onGround()&&level() instanceof ServerLevel server){
-            server.sendParticles(ParticleTypes.SNOWFLAKE,getX()+Math.sin(radians)*0.63,getY()+0.12,getZ()-Math.cos(radians)*0.63,physics.drifting()?7:3,0.22,0.08,0.22,0.02);
-        }
     }
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps,boolean teleport){
         if(teleport){setPos(x,y,z);setYRot(yaw);setXRot(pitch);lerpSteps=0;return;}
