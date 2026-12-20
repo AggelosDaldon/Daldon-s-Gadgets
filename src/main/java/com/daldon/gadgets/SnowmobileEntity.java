@@ -24,9 +24,13 @@ public final class SnowmobileEntity extends Entity {
     public static final int MAX_FUEL = 12000, FUEL_PER_COAL = 1200;
     private static final EntityDataAccessor<Integer> FUEL = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Byte> STEER = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Float> STEER = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> DRIFT = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> ENGINE = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.BOOLEAN);
     private float damage;
+    private final SnowmobilePhysics physics=new SnowmobilePhysics();
+    private double verticalSpeed, recentRise;
+    private Player previousDriver;
     private int controls, lastInput = -100, lerpSteps;
     private double lx,ly,lz;
     private float lyaw, lpitch;
@@ -38,12 +42,13 @@ public final class SnowmobileEntity extends Entity {
     }
     @Override protected void defineSynchedData() {
         entityData.define(FUEL,0); entityData.define(SPEED,0F);
-        entityData.define(STEER,(byte)0); entityData.define(ENGINE,false);
+        entityData.define(STEER,0F); entityData.define(ENGINE,false); entityData.define(DRIFT,false);
     }
     public int fuel(){ return entityData.get(FUEL); }
     public void setFuel(int value){ entityData.set(FUEL,Mth.clamp(value,0,MAX_FUEL)); }
     public float speed(){ return entityData.get(SPEED); }
-    public int steer(){ return entityData.get(STEER); }
+    public float steer(){ return entityData.get(STEER); }
+    public boolean drifting(){return entityData.get(DRIFT);}
     public boolean engine(){ return entityData.get(ENGINE); }
     public Player driver(){ return getFirstPassenger() instanceof Player p ? p : null; }
     public void input(Player sender,int mask) {
@@ -51,62 +56,70 @@ public final class SnowmobileEntity extends Entity {
     }
     private Block surface(){
         Block feet=level().getBlockState(blockPosition()).getBlock();
-        return feet==Blocks.SNOW || feet==Blocks.POWDER_SNOW ? feet
+        return snow(feet) ? feet
                 : level().getBlockState(BlockPos.containing(getX(),getY()-0.12,getZ())).getBlock();
     }
-    private boolean snow(Block b){return b==Blocks.SNOW||b==Blocks.SNOW_BLOCK||b==Blocks.POWDER_SNOW;}
+    private boolean snow(Block b){return b instanceof SnowLayerBlock||b==Blocks.SNOW_BLOCK||b==Blocks.POWDER_SNOW;}
     private boolean ice(Block b){return b==Blocks.ICE||b==Blocks.PACKED_ICE||b==Blocks.BLUE_ICE||b==Blocks.FROSTED_ICE;}
     @Override public void tick(){
         super.tick();
         if(level().isClientSide){
             if(lerpSteps>0){
                 setPos(Mth.lerp(1.0/lerpSteps,getX(),lx),Mth.lerp(1.0/lerpSteps,getY(),ly),Mth.lerp(1.0/lerpSteps,getZ(),lz));
-                setYRot(getYRot()+Mth.wrapDegrees(lyaw-getYRot())/lerpSteps);
+                float yawChange=Mth.wrapDegrees(lyaw-getYRot())/lerpSteps;
+                setYRot(getYRot()+yawChange);
+                Player rider=driver();
+                if(rider!=null){rider.setYRot(Mth.wrapDegrees(rider.getYRot()+yawChange));rider.setYBodyRot(rider.getYRot());}
                 setXRot(Mth.lerp(1F/lerpSteps,getXRot(),lpitch)); lerpSteps--;
             }
             return;
         }
         Player driver=driver();
+        if(driver!=previousDriver){
+            if(driver!=null){controls=0;lastInput=-100;}
+            previousDriver=driver;
+        }
         if(driver==null||tickCount-lastInput>12)controls=0;
         boolean water=isInWater();
-        if(water && driver!=null && isUnderWater()){ejectPassengers();driver=null;}
+        if(water && driver!=null && isUnderWater()){ejectPassengers();driver=null;controls=0;}
         boolean powered=driver!=null && fuel()>0 && !water;
         entityData.set(ENGINE,powered);
-        boolean forward=(controls&1)!=0, reverse=(controls&2)!=0, brake=(controls&16)!=0;
-        int turn=((controls&8)!=0?1:0)-((controls&4)!=0?1:0);
-        if(!powered)turn=0;
-        entityData.set(STEER,(byte)turn);
+        boolean groundBefore=onGround()||level().getBlockCollisions(this,getBoundingBox().move(0,-0.045,0)).iterator().hasNext();
         Block ground=surface();
-        float max=ice(ground)?0.69F:snow(ground)?0.55F:0.23F;
-        float v=speed();
-        if(powered && !brake && (forward!=reverse)){
-            float target=forward?max:-max*0.40F;
-            float accel=onGround()?0.035F:0.009F;
-            v=Mth.approach(v,target,accel);
-            setFuel(fuel()-1);
-        }else{
-            v=Mth.approach(v,0F,brake?0.10F:ice(ground)?0.008F:0.018F);
-            if(powered && tickCount%5==0)setFuel(fuel()-1);
+        SnowmobilePhysics.Surface terrain=ice(ground)?SnowmobilePhysics.ICE:snow(ground)?SnowmobilePhysics.SNOW:SnowmobilePhysics.LAND;
+        if(terrain==SnowmobilePhysics.LAND){
+            float slipperiness=Mth.clamp((ground.getFriction()-0.6F)/0.4F,0F,1F);
+            float grip=1F-slipperiness*(1F-0.64F);
+            terrain=new SnowmobilePhysics.Surface(0.23F,grip*grip,0.025F);
         }
-        if(water)v*=0.45F;
-        if(powered&&turn!=0&&Math.abs(v)>0.015F){
-            float turnRate=(ice(ground)?3.0F:4.7F)*(0.35F+0.65F*Math.min(1F,Math.abs(v)/0.25F));
-            setYRot(Mth.wrapDegrees(getYRot()+turn*turnRate*(v<0?-1:1)));
-        }
-        double radians=Math.toRadians(getYRot());
-        double vy=getDeltaMovement().y;
-        vy=onGround()?-0.08:Math.max(-0.75,vy-0.08);
-        if(water)vy=Math.max(-0.12,vy);
-        if(isNoGravity())vy=0;
-        setDeltaMovement(-Math.sin(radians)*v,vy,Math.cos(radians)*v);
+        SnowmobilePhysics.Motion motion=physics.tick(terrain,getYRot(),groundBefore,powered,water,controls);
+        if(powered && (controls&3)!=0)setFuel(fuel()-1);
+        else if(powered&&tickCount%5==0)setFuel(fuel()-1);
+        setYRot(Mth.wrapDegrees(getYRot()+motion.yawChange()));
+        if(driver!=null){driver.setYRot(Mth.wrapDegrees(driver.getYRot()+motion.yawChange()));driver.setYBodyRot(driver.getYRot());}
+        entityData.set(STEER,motion.steering());entityData.set(DRIFT,motion.drifting());
+        if(groundBefore)verticalSpeed=-0.16;
+        else verticalSpeed=Math.max(-1.2,verticalSpeed-0.08);
+        if(water)verticalSpeed=Math.max(-0.12,verticalSpeed);
+        if(isNoGravity())verticalSpeed=0;
+        Vec3 before=position();
+        setDeltaMovement(motion.x(),verticalSpeed,motion.z());
         move(MoverType.SELF,getDeltaMovement());
-        if(horizontalCollision)v*=0.15F;
-        if(onGround())setDeltaMovement(getDeltaMovement().x,0,getDeltaMovement().z);
+        Vec3 travelled=position().subtract(before);
+        physics.afterMove(travelled.x,travelled.z,horizontalCollision);
+        boolean groundAfter=onGround()||level().getBlockCollisions(this,getBoundingBox().move(0,-0.045,0)).iterator().hasNext();
+        if(groundBefore&&!groundAfter)verticalSpeed=Math.min(Math.max(0,recentRise),Math.abs(physics.engineSpeed())*0.45F);
+        else if(groundAfter)verticalSpeed=0;
+        else if(verticalCollision)verticalSpeed=Math.min(0,verticalSpeed);
+        recentRise=Math.max(0,travelled.y);
+        float v=physics.actualSpeed();
         entityData.set(SPEED,v);
+        setDeltaMovement(travelled.x,verticalSpeed,travelled.z);
+        double radians=Math.toRadians(getYRot());
         if(driver!=null && tickCount%10==0)
             driver.displayClientMessage(Component.translatable("snowmobile.daldonsgadgets.hud",Math.round(Math.abs(v)*72),Math.round(fuel()*100F/MAX_FUEL)),true);
         if(snow(ground)&&Math.abs(v)>0.12F&&onGround()&&level() instanceof ServerLevel server){
-            server.sendParticles(ParticleTypes.SNOWFLAKE,getX()+Math.sin(radians)*0.63,getY()+0.12,getZ()-Math.cos(radians)*0.63,3,0.22,0.08,0.22,0.02);
+            server.sendParticles(ParticleTypes.SNOWFLAKE,getX()+Math.sin(radians)*0.63,getY()+0.12,getZ()-Math.cos(radians)*0.63,physics.drifting()?7:3,0.22,0.08,0.22,0.02);
         }
     }
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps,boolean teleport){
