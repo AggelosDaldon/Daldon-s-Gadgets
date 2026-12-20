@@ -5,6 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.*;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
@@ -48,10 +50,14 @@ public final class Gadgets {
     public static final RegistryObject<Item> HIKING_STICK = ITEMS.register("hiking_stick", HikingStickItem::new);
     public static final RegistryObject<Enchantment> HIGH_LEAP = ENCHANTMENTS.register("high_leap", HikingStickItem.TrailEnchantment::new);
     public static final RegistryObject<Enchantment> TRAIL_VAULT = ENCHANTMENTS.register("trail_vault", HikingStickItem.TrailEnchantment::new);
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); }).build());
+    public static final DeferredRegister<EntityType<?>> VEHICLES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
+    public static final RegistryObject<EntityType<SnowmobileEntity>> SNOWMOBILE_ENTITY = VEHICLES.register("snowmobile", () -> EntityType.Builder.<SnowmobileEntity>of(SnowmobileEntity::new, MobCategory.MISC).sized(1.5F,1.3F).clientTrackingRange(10).updateInterval(1).build(ID+":snowmobile"));
+    public static final RegistryObject<Item> SNOWMOBILE = ITEMS.register("snowmobile", SnowmobileItem::new);
+    public static final RegistryObject<SoundEvent> SNOWMOBILE_ENGINE = SOUNDS.register("snowmobile_engine", () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID,"snowmobile_engine")));
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); o.accept(SNOWMOBILE.get()); }).build());
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus); SOUNDS.register(bus);
-        BoardNetwork.init();
+        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus); SOUNDS.register(bus); VEHICLES.register(bus);
+        BoardNetwork.init(); SnowmobileNetwork.init();
     }
 }

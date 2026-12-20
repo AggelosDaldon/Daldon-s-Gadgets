@@ -59,5 +59,13 @@
   "item.daldonsgadgets.hiking_stick.vault": "Right-click terrain to vault over ledges.",
   "enchantment.daldonsgadgets.high_leap": "High Leap",
   "enchantment.daldonsgadgets.trail_vault": "Trail Vault",
-  "subtitles.daldonsgadgets.hiking_tap": "Hiking stick taps"
+  "subtitles.daldonsgadgets.hiking_tap": "Hiking stick taps",
+  "item.daldonsgadgets.snowmobile": "Snowmobile",
+  "entity.daldonsgadgets.snowmobile": "Snowmobile",
+  "snowmobile.daldonsgadgets.hud": "Speed: %s km/h  |  Fuel: %s%%",
+  "snowmobile.daldonsgadgets.controls": "W/S: drive/reverse • A/D: steer • Space: brake • Shift: dismount",
+  "snowmobile.daldonsgadgets.fueled": "Fuel: %s%%",
+  "snowmobile.daldonsgadgets.full": "Fuel tank is full",
+  "snowmobile.daldonsgadgets.tooltip": "Refuel with coal or charcoal. Sneak + empty-hand right-click to pick up.",
+  "subtitles.daldonsgadgets.snowmobile_engine": "Snowmobile engine"
 }
