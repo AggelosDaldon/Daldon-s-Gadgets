@@ -145,7 +145,11 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
     @Override public ResourceLocation getTextureLocation(SnowmobileEntity e){return TEXTURE;}
     @Override public void render(SnowmobileEntity e,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(180F-yaw));pose.scale(-1,-1,1);pose.translate(0,-1.5,0);
+        pose.translate(0,e.terrainHeight(partial),0);
+        pose.mulPose(Axis.YP.rotationDegrees(180F-yaw));
+        pose.mulPose(Axis.XP.rotationDegrees(e.terrainPitch(partial)));
+        pose.mulPose(Axis.ZP.rotationDegrees(e.terrainRoll(partial)));
+        pose.scale(-1,-1,1);pose.translate(0,-1.5,0);
         float steering=e.steer()*0.32F;
         leftSki.yRot=steering;rightSki.yRot=steering;bars.yRot=steering*0.8F;
         var vb=buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
@@ -166,7 +170,7 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
             else{t.y=18.25F+(p-43.2F);t.z=-1.4F;t.xRot=1.5708F;}
             t.render(pose,vb,light,OverlayTexture.NO_OVERLAY);
         }
-        if(e.engine())lit.render(pose,vb,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+        if(e.headlightActive())lit.render(pose,vb,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
         else lamps.render(pose,vb,light,OverlayTexture.NO_OVERLAY);
         pose.popPose();
         super.render(e,yaw,partial,pose,buffers,light);
