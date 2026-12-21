@@ -15,5 +15,13 @@
         "stream": false
       }
     ]
+  },
+  "snowmobile_engine_rev": {
+    "sounds": [
+      {
+        "name": "daldonsgadgets:snowmobile/engine_rev",
+        "stream": false
+      }
+    ]
   }
 }

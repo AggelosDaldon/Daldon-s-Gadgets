@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class SnowmobileClient {
     private static int previous=-1, lastVehicle=-1, ticks;
     private static ClientLevel lastLevel;
-    private static final Map<Integer,EngineSound> SOUNDS=new HashMap<>();
+    private static final Map<Integer,EngineSound> SOUNDS=new HashMap<>(), REVS=new HashMap<>();
     private static final Map<Integer,Vec3> TRAIL_POS=new HashMap<>();
     @Mod.EventBusSubscriber(modid=Gadgets.ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Registration{
@@ -35,7 +35,8 @@ public final class SnowmobileClient {
         Minecraft mc=Minecraft.getInstance();
         if(mc.level!=lastLevel){
             for(var s:SOUNDS.values())mc.getSoundManager().stop(s);
-            SOUNDS.clear();TRAIL_POS.clear();lastLevel=mc.level;previous=-1;lastVehicle=-1;
+            for(var s:REVS.values())mc.getSoundManager().stop(s);
+            SOUNDS.clear();REVS.clear();TRAIL_POS.clear();lastLevel=mc.level;previous=-1;lastVehicle=-1;
         }
         if(mc.player==null||mc.level==null)return;
         if(mc.player.getVehicle() instanceof SnowmobileEntity e){
@@ -53,12 +54,16 @@ public final class SnowmobileClient {
             }
         }else{previous=-1;lastVehicle=-1;}
         SOUNDS.entrySet().removeIf(x->x.getValue().isStopped());
+        REVS.entrySet().removeIf(x->x.getValue().isStopped());
         Set<Integer> seen=new HashSet<>();
         for(Entity entity:mc.level.entitiesForRendering()){
             if(entity instanceof SnowmobileEntity e){
                 seen.add(e.getId());
                 if(e.engine()&&!SOUNDS.containsKey(e.getId())){
-                    EngineSound sound=new EngineSound(e);SOUNDS.put(e.getId(),sound);mc.getSoundManager().play(sound);
+                    EngineSound sound=new EngineSound(e,false);SOUNDS.put(e.getId(),sound);mc.getSoundManager().play(sound);
+                }
+                if(e.engine()&&!REVS.containsKey(e.getId())){
+                    EngineSound sound=new EngineSound(e,true);REVS.put(e.getId(),sound);mc.getSoundManager().play(sound);
                 }
                 Vec3 now=e.position(),old=TRAIL_POS.put(e.getId(),now);
                 if(mc.player.distanceToSqr(e)<48*48) snowTrail(mc.level,e,old==null?now:old,now);
@@ -89,20 +94,33 @@ public final class SnowmobileClient {
             double vy=0.035+random.nextDouble()*(0.07+speed*0.17);
             level.addParticle(ParticleTypes.SNOWFLAKE,x,pos.y+0.12,z,vx,vy,vz);
             if(i%3==0)level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK,Blocks.SNOW_BLOCK.defaultBlockState()),x,pos.y+0.06,z,vx*0.55,vy*0.65,vz*0.55);
+            if(i%4==0&&e.drifting()&&e.driftCharge()>=35){
+                org.joml.Vector3f color=e.driftCharge()>=115?new org.joml.Vector3f(0.82F,0.30F,0.97F):
+                    e.driftCharge()>=70?new org.joml.Vector3f(1F,0.60F,0.17F):new org.joml.Vector3f(0.35F,0.82F,1F);
+                level.addParticle(new net.minecraft.core.particles.DustParticleOptions(color,0.65F),x,pos.y+0.18,z,0,0,0);
+            }
+            if(i%4==0&&e.boosting())level.addParticle(ParticleTypes.CLOUD,x,pos.y+0.15,z,vx*0.8,vy*0.4,vz*0.8);
         }
     }
     private static final class EngineSound extends AbstractTickableSoundInstance{
         private final SnowmobileEntity vehicle;
-        EngineSound(SnowmobileEntity e){
-            super(Gadgets.SNOWMOBILE_ENGINE.get(),SoundSource.NEUTRAL,RandomSource.create());
-            vehicle=e;looping=true;delay=0;volume=0.4F;pitch=0.75F;
+        private final boolean rev;
+        private float rpm, previousSpeed;
+        EngineSound(SnowmobileEntity e,boolean rev){
+            super((rev?Gadgets.SNOWMOBILE_ENGINE_REV:Gadgets.SNOWMOBILE_ENGINE).get(),SoundSource.NEUTRAL,RandomSource.create());
+            vehicle=e;this.rev=rev;looping=true;delay=0;volume=rev?0.015F:0.38F;pitch=rev?0.75F:0.92F;
             x=e.getX();y=e.getY();z=e.getZ();
         }
         @Override public void tick(){
             if(vehicle.isRemoved()||!vehicle.engine()){stop();return;}
             x=vehicle.getX();y=vehicle.getY();z=vehicle.getZ();
             float speed=Math.abs(vehicle.speed());
-            pitch=0.75F+speed*0.58F; volume=0.38F+speed*0.34F;
+            float load=Math.max(0,Math.min(1,(speed-previousSpeed)*8F));previousSpeed=speed;
+            float target=Math.min(1,speed/1.45F+load*0.28F+(vehicle.boosting()?0.12F:0));
+            rpm+=(target-rpm)*0.23F;
+            float mix=Math.max(0,Math.min(1,(rpm-0.12F)/0.70F));
+            pitch=rev?0.76F+rpm*0.42F:0.90F+rpm*0.80F;
+            volume=rev?0.015F+mix*0.68F:0.43F*(1F-mix)+0.04F;
         }
     }
 }

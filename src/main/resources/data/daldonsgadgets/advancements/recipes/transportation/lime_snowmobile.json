@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_snowmobile": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "daldonsgadgets:snowmobiles"
+          }
+        ]
+      }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "daldonsgadgets:lime_snowmobile"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_snowmobile",
+      "has_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "daldonsgadgets:lime_snowmobile"
+    ]
+  }
+}

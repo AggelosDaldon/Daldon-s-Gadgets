@@ -54,8 +54,14 @@ public final class Gadgets {
     public static final RegistryObject<EntityType<SnowmobileEntity>> SNOWMOBILE_ENTITY = VEHICLES.register("snowmobile", () -> EntityType.Builder.<SnowmobileEntity>of(SnowmobileEntity::new, MobCategory.MISC).sized(1.75F,1.65F).clientTrackingRange(10).updateInterval(1).build(ID+":snowmobile"));
     public static final RegistryObject<Block> SNOWMOBILE_LIGHT = BLOCKS.register("snowmobile_light", SnowmobileLightBlock::new);
     public static final RegistryObject<Item> SNOWMOBILE = ITEMS.register("snowmobile", SnowmobileItem::new);
+    public static final java.util.Map<DyeColor,RegistryObject<Item>> SNOWMOBILE_COLORS = new java.util.EnumMap<>(DyeColor.class);
+    static {
+        for(DyeColor color:DyeColor.values())
+            SNOWMOBILE_COLORS.put(color,ITEMS.register(color.getName()+"_snowmobile",()->new SnowmobileItem(color.getId())));
+    }
+    public static final RegistryObject<SoundEvent> SNOWMOBILE_ENGINE_REV = SOUNDS.register("snowmobile_engine_rev", () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID,"snowmobile_engine_rev")));
     public static final RegistryObject<SoundEvent> SNOWMOBILE_ENGINE = SOUNDS.register("snowmobile_engine", () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID,"snowmobile_engine")));
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); o.accept(SNOWMOBILE.get()); }).build());
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); o.accept(SNOWMOBILE.get()); for(var item:SNOWMOBILE_COLORS.values())o.accept(item.get()); }).build());
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus); SOUNDS.register(bus); VEHICLES.register(bus);

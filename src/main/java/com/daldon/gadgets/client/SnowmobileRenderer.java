@@ -26,10 +26,10 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
         box(b,"tunnel",5,-5.6F,12.4F,0.6F,11.2F,3.1F,15.6F);
         box(b,"tail",0,-5.4F,11.3F,9.7F,10.8F,1.5F,6.6F);
         box(b,"tail_trim",9,-5.45F,12.75F,10F,10.9F,0.8F,6.1F);
-        box(b,"seat_base",8,-4.45F,9.25F,-0.2F,8.9F,2.1F,12.7F);
-        box(b,"seat",1,-4.25F,7.3F,0.3F,8.5F,1.95F,11.7F);
-        box(b,"seat_nose",1,-3.65F,7.8F,-1.7F,7.3F,1.5F,2F);
-        box(b,"seat_tail",1,-3.85F,7.8F,12F,7.7F,1.45F,1.2F);
+        box(b,"seat_base",8,-2.85F,9.25F,-0.2F,5.7F,2.1F,12.7F);
+        box(b,"seat",1,-2.7F,7.3F,0.3F,5.4F,1.95F,11.7F);
+        box(b,"seat_nose",1,-2.3F,7.8F,-1.7F,4.6F,1.5F,2F);
+        box(b,"seat_tail",1,-2.45F,7.8F,12F,4.9F,1.45F,1.2F);
         box(b,"grab",3,-4.6F,10.5F,15.5F,9.2F,1.0F,1.0F);
         box(b,"tail_light_mount",3,-3.0F,11.2F,16.3F,6F,1.4F,0.8F);
         box(b,"belly_pan",8,-6.0F,12.05F,-14.5F,12F,3F,14.7F);
@@ -142,7 +142,12 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
         add(c,8,-1.1F,-0.65F,-4.3F,2.2F,0.75F,9.2F);
         return c;
     }
-    @Override public ResourceLocation getTextureLocation(SnowmobileEntity e){return TEXTURE;}
+    private static final ResourceLocation[] COLORS=new ResourceLocation[16];
+    static {
+        for(var dye:net.minecraft.world.item.DyeColor.values())
+            COLORS[dye.getId()]=new ResourceLocation(Gadgets.ID,"textures/entity/snowmobile_"+dye.getName()+".png");
+    }
+    @Override public ResourceLocation getTextureLocation(SnowmobileEntity e){return e.color()<0?TEXTURE:COLORS[e.color()];}
     @Override public void render(SnowmobileEntity e,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         pose.pushPose();
         pose.translate(0,e.terrainHeight(partial),0);
@@ -152,7 +157,7 @@ public final class SnowmobileRenderer extends EntityRenderer<SnowmobileEntity> {
         pose.scale(-SnowmobileEntity.MODEL_SCALE,-SnowmobileEntity.MODEL_SCALE,SnowmobileEntity.MODEL_SCALE);pose.translate(0,-1.5,0);
         float steering=e.steer()*0.32F;
         leftSki.yRot=steering;rightSki.yRot=steering;bars.yRot=steering*0.8F;
-        var vb=buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        var vb=buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(e)));
         body.render(pose,vb,light,OverlayTexture.NO_OVERLAY);
         leftSki.render(pose,vb,light,OverlayTexture.NO_OVERLAY);rightSki.render(pose,vb,light,OverlayTexture.NO_OVERLAY);
         bars.render(pose,vb,light,OverlayTexture.NO_OVERLAY);

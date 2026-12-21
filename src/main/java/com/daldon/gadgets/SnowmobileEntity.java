@@ -28,6 +28,9 @@ public final class SnowmobileEntity extends Entity {
     private static final TagKey<Block> SNOW_SURFACES = TagKey.create(Registries.BLOCK, new ResourceLocation(Gadgets.ID,"snowmobile_snow"));
     public static final float MODEL_SCALE = 1.27F;
     public static final double SEAT_Y = 0.62, SEAT_Z = 0.43;
+    private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DRIFT_CHARGE = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> BOOSTING = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> STEER = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DRIFT = SynchedEntityData.defineId(SnowmobileEntity.class, EntityDataSerializers.BOOLEAN);
@@ -55,10 +58,15 @@ public final class SnowmobileEntity extends Entity {
         blocksBuilding = true;
     }
     @Override protected void defineSynchedData() {
+        entityData.define(COLOR,-1);entityData.define(DRIFT_CHARGE,0);entityData.define(BOOSTING,false);
         entityData.define(SPEED,0F);
         entityData.define(STEER,0F); entityData.define(ENGINE,false); entityData.define(DRIFT,false);
         entityData.define(TERRAIN_PITCH,0F);entityData.define(TERRAIN_ROLL,0F);entityData.define(TERRAIN_HEIGHT,0F);entityData.define(HEADLIGHT,false);
     }
+    public int color(){return entityData.get(COLOR);}
+    public void setColor(int color){entityData.set(COLOR,color>=0&&color<16?color:-1);}
+    public int driftCharge(){return entityData.get(DRIFT_CHARGE);}
+    public boolean boosting(){return entityData.get(BOOSTING);}
     public float speed(){ return entityData.get(SPEED); }
     public float steer(){ return entityData.get(STEER); }
     public boolean drifting(){return entityData.get(DRIFT);}
@@ -179,7 +187,7 @@ public final class SnowmobileEntity extends Entity {
         SnowmobilePhysics.Motion motion=physics.tick(terrain,getYRot(),groundBefore||nearSupport,powered,water,controls);
         setYRot(Mth.wrapDegrees(getYRot()+motion.yawChange()));
         if(driver!=null)driver.setYBodyRot(getYRot());
-        entityData.set(STEER,motion.steering());entityData.set(DRIFT,motion.drifting());
+        entityData.set(STEER,motion.steering());
         if(groundBefore||nearSupport)verticalSpeed=-0.10;
         else verticalSpeed=Math.max(-1.2,verticalSpeed-0.08);
         if(water)verticalSpeed=Math.max(-0.12,verticalSpeed);
@@ -207,6 +215,7 @@ public final class SnowmobileEntity extends Entity {
         }
         Vec3 travelled=position().subtract(before);
         physics.afterMove(travelled.x,travelled.z,hitWall);
+        entityData.set(DRIFT,physics.drifting());entityData.set(DRIFT_CHARGE,physics.driftCharge());entityData.set(BOOSTING,physics.boosting());
         boolean groundAfter=followedGround;
         double landingSpeed=verticalSpeed;
         if(groundAfter)verticalSpeed=0;
@@ -249,8 +258,6 @@ public final class SnowmobileEntity extends Entity {
         float v=physics.actualSpeed();
         entityData.set(SPEED,v);
         setDeltaMovement(travelled.x,verticalSpeed,travelled.z);
-        if(driver!=null && tickCount%10==0)
-            driver.displayClientMessage(Component.translatable("snowmobile.daldonsgadgets.hud",Math.round(Math.abs(v)*72)),true);
     }
     @Override public void lerpTo(double x,double y,double z,float yaw,float pitch,int steps,boolean teleport){
         if(teleport){setPos(x,y,z);setYRot(yaw);setXRot(pitch);lerpSteps=0;return;}
@@ -273,7 +280,7 @@ public final class SnowmobileEntity extends Entity {
             getY()+terrainHeight(1)+yp,getZ()-Math.sin(rad)*x+Math.cos(rad)*zp);
     }
     private ItemStack asItem(){
-        return new ItemStack(Gadgets.SNOWMOBILE.get());
+        return new ItemStack(color()<0?Gadgets.SNOWMOBILE.get():Gadgets.SNOWMOBILE_COLORS.get(DyeColor.byId(color())).get());
     }
     @Override public ItemStack getPickResult(){return asItem();}
     @Override public InteractionResult interact(Player player,InteractionHand hand){
@@ -304,8 +311,8 @@ public final class SnowmobileEntity extends Entity {
         }
         return true;
     }
-    @Override protected void readAdditionalSaveData(CompoundTag tag){damage=tag.getFloat("Damage");}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){tag.putFloat("Damage",damage);}
+    @Override protected void readAdditionalSaveData(CompoundTag tag){damage=tag.getFloat("Damage");setColor(tag.contains("Color")?tag.getInt("Color"):-1);}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){tag.putFloat("Damage",damage);tag.putInt("Color",color());}
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }
 

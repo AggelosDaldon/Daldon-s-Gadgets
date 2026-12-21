@@ -9,7 +9,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 public final class SnowmobileItem extends Item {
-    public SnowmobileItem(){super(new Properties().stacksTo(1));}
+    private final int color;
+    public SnowmobileItem(){this(-1);}
+    public SnowmobileItem(int color){super(new Properties().stacksTo(1));this.color=color;}
     @Override public InteractionResult useOn(UseOnContext c){
         if(c.getPlayer()==null||!c.getPlayer().mayBuild()||c.getClickedFace()!=Direction.UP)return InteractionResult.PASS;
         Level l=c.getLevel();
@@ -17,7 +19,7 @@ public final class SnowmobileItem extends Item {
         SnowmobileEntity e=Gadgets.SNOWMOBILE_ENTITY.get().create(l);
         if(e==null)return InteractionResult.FAIL;
         e.setPos(c.getClickedPos().getX()+0.5,c.getClickLocation().y+0.015,c.getClickedPos().getZ()+0.5);
-        e.setYRot(c.getPlayer().getYRot());
+        e.setYRot(c.getPlayer().getYRot());e.setColor(color);
         if(!l.noCollision(e))return InteractionResult.FAIL;
         if(!l.addFreshEntity(e))return InteractionResult.FAIL;
         l.gameEvent(c.getPlayer(),GameEvent.ENTITY_PLACE,e.position());
