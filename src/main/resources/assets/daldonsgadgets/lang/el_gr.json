@@ -85,5 +85,7 @@
   "gui.daldonsgadgets.wood_converter.input": "Είσοδος",
   "gui.daldonsgadgets.wood_converter.output": "Έξοδος",
   "gui.daldonsgadgets.wood_converter.no_variants": "Δεν υπάρχουν παραλλαγές",
-  "gui.daldonsgadgets.wood_converter.tagged": "Δεν μετατρέπονται αντικείμενα με ειδικά δεδομένα"
+  "gui.daldonsgadgets.wood_converter.tagged": "Δεν μετατρέπονται αντικείμενα με ειδικά δεδομένα",
+  "gui.daldonsgadgets.wood_converter.search": "Αναζήτηση...",
+  "gui.daldonsgadgets.wood_converter.no_matches": "Δεν βρέθηκαν αποτελέσματα"
 }

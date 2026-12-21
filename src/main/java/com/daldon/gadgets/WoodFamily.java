@@ -41,6 +41,20 @@ public final class WoodFamily {
         else if(compat&&parts.length>3)family=String.join("/",Arrays.copyOfRange(parts,2,parts.length-1))+"/"+family;
         return new Key(provider,family,chosen,compat);
     }
+    // Match every search word against display name, registry path or mod ID;
+    // underscores are equivalent to spaces, and @mod filters by namespace.
+    public static boolean searchMatches(String query,String namespace,String path,String displayName){
+        String q=query.strip().toLowerCase(Locale.ROOT);
+        if(q.isEmpty())return true;
+        String id=(namespace+":"+path).toLowerCase(Locale.ROOT);
+        String searchable=(id+" "+displayName.toLowerCase(Locale.ROOT)).replace('_',' ').replace('/',' ');
+        for(String word:q.split("\s+")){
+            if(word.startsWith("@")){
+                if(!namespace.toLowerCase(Locale.ROOT).contains(word.substring(1).replace(' ','_')))return false;
+            }else if(!searchable.contains(word.replace('_',' '))&&!id.contains(word))return false;
+        }
+        return true;
+    }
     public static boolean standard(String family){
         return Set.of("planks","stairs","slab","fence","fence_gate","door","trapdoor","button",
                 "pressure_plate","sign","hanging_sign","boat","chest_boat").contains(family);

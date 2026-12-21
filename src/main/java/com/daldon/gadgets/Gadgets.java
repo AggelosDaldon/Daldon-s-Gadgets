@@ -68,7 +68,7 @@ public final class Gadgets {
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus); SOUNDS.register(bus); VEHICLES.register(bus);
-        BoardNetwork.init(); SnowmobileNetwork.init();
+        BoardNetwork.init(); SnowmobileNetwork.init(); WoodConverterNetwork.init();
     }
 }
 

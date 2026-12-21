@@ -15,6 +15,9 @@ public class TestWoodFamily {
         var f=WoodFamily.parse("northernbiomes","nordic_spruce_stairs",names);
         if(!WoodFamily.matches(e,f,Set.of("minecraft","northernbiomes"),Set.of()))throw new AssertionError("stairs cross mod");
         if(!"nordic_spruce".equals(WoodFamily.speciesFrom("stripped_nordic_spruce_log")))throw new AssertionError("species detection");
+        if(!WoodFamily.searchMatches("nordic spruce","northernbiomes","nordic_spruce_log","Nordic Spruce Log"))throw new AssertionError("multiword search");
+        if(!WoodFamily.searchMatches("@northern spruce","northernbiomes","nordic_spruce_log","Nordic Spruce Log"))throw new AssertionError("mod search");
+        if(WoodFamily.searchMatches("birch","northernbiomes","nordic_spruce_log","Nordic Spruce Log"))throw new AssertionError("wrong variant search");
         System.out.println("PASS: longest wood name, matching furniture, Every Compat bridge, ambiguity, block type and cross-mod stairs");
     }
 }

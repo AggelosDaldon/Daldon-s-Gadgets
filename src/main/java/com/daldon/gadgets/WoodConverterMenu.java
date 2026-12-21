@@ -5,6 +5,8 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.registries.ForgeRegistries;
 
 public final class WoodConverterMenu extends AbstractContainerMenu {
     public static final int COLS=6,ROWS=4,PAGE_SIZE=COLS*ROWS,PREV=PAGE_SIZE,NEXT=PAGE_SIZE+1;
@@ -19,7 +21,8 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
     private final SimpleContainerData data=new SimpleContainerData(3);
     private WoodConverterIndex index;
     private ItemStack lastInput=ItemStack.EMPTY;
-    private List<Item> options=List.of();
+    private List<Item> allOptions=List.of(),options=List.of();
+    private String query="";
     private Item chosen;
     public WoodConverterMenu(int id,Inventory inv){this(id,inv,ContainerLevelAccess.NULL,false);}
     public WoodConverterMenu(int id,Inventory inv,ContainerLevelAccess access){this(id,inv,access,true);}
@@ -39,12 +42,12 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
                 super.onTake(p,stack);
             }
         });
-        for(int i=0;i<PAGE_SIZE;i++)addSlot(new Slot(preview,i,62+i%COLS*18,25+i/COLS*18){
+        for(int i=0;i<PAGE_SIZE;i++)addSlot(new Slot(preview,i,62+i%COLS*18,42+i/COLS*18){
             @Override public boolean mayPlace(ItemStack stack){return false;}
             @Override public boolean mayPickup(Player p){return false;}
         });
-        for(int r=0;r<3;r++)for(int c=0;c<9;c++)addSlot(new Slot(inv,c+r*9+9,8+c*18,133+r*18));
-        for(int c=0;c<9;c++)addSlot(new Slot(inv,c,8+c*18,191));
+        for(int r=0;r<3;r++)for(int c=0;c<9;c++)addSlot(new Slot(inv,c+r*9+9,8+c*18,150+r*18));
+        for(int c=0;c<9;c++)addSlot(new Slot(inv,c,8+c*18,208));
         addDataSlots(data);
     }
     public int page(){return data.get(0);}
@@ -52,7 +55,7 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
     public int selected(){return data.get(2);}
     private boolean canConvert(Player p){
         ItemStack stack=input.getItem(0);
-        return stillValid(p)&&!stack.isEmpty()&&!stack.hasTag()&&chosen!=null&&options.contains(chosen)
+        return stillValid(p)&&!stack.isEmpty()&&!stack.hasTag()&&chosen!=null&&allOptions.contains(chosen)&&options.contains(chosen)
                 &&ItemStack.isSameItemSameTags(stack,lastInput);
     }
     @Override public void slotsChanged(Container container){
@@ -61,12 +64,35 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
             if(!ItemStack.isSameItemSameTags(stack,lastInput)){
                 lastInput=stack.copy();chosen=null;data.set(0,0);
                 if(index==null&&!stack.isEmpty())index=new WoodConverterIndex();
-                options=index==null?List.of():index.options(stack);
+                allOptions=index==null?List.of():index.options(stack);
+                filterOptions();
                 if(!options.isEmpty())chosen=options.get(0);
             }
             refresh();
         }
         super.slotsChanged(container);
+    }
+    private void filterOptions(){
+        if(query.isBlank()){options=allOptions;return;}
+        options=allOptions.stream().filter(item->{
+            ResourceLocation id=ForgeRegistries.ITEMS.getKey(item);
+            return id!=null&&WoodFamily.searchMatches(query,id.getNamespace(),id.getPath(),new ItemStack(item).getHoverName().getString());
+        }).toList();
+    }
+    public void search(Player p,String value){
+        if(!server||p!=owner||!stillValid(p)||value.length()>WoodConverterNetwork.MAX_QUERY||query.equals(value))return;
+        query=value;data.set(0,0);
+        filterOptions();
+        // Keep the result only when it remains valid. Never silently replace a
+        // selected output with another item while a search is in flight.
+        if(chosen!=null&&!options.contains(chosen))chosen=null;
+        refresh();broadcastChanges();
+    }
+    public void select(Player p,ResourceLocation id){
+        if(!server||p!=owner||!stillValid(p)||!ForgeRegistries.ITEMS.containsKey(id))return;
+        Item item=ForgeRegistries.ITEMS.getValue(id);
+        if(item==null||!options.contains(item)||!allOptions.contains(item))return;
+        chosen=item;refresh();broadcastChanges();
     }
     private void refresh(){
         int pages=Math.max(1,(options.size()+PAGE_SIZE-1)/PAGE_SIZE);
@@ -86,9 +112,7 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
         if(id==PREV||id==NEXT){
             data.set(0,page()+(id==NEXT?1:-1));refresh();broadcastChanges();return true;
         }
-        int at=page()*PAGE_SIZE+id;
-        if(id<0||id>=PAGE_SIZE||at>=options.size())return false;
-        chosen=options.get(at);refresh();broadcastChanges();return true;
+        return false;
     }
     @Override public boolean stillValid(Player p){
         return !server||(p==owner&&!p.isSpectator()&&AbstractContainerMenu.stillValid(access,p,Gadgets.WOOD_CONVERTER.get()));
