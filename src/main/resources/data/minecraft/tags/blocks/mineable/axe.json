@@ -1,7 +1,1 @@
-{
-  "replace": false,
-  "values": [
-    "daldonsgadgets:notice_board",
-    "daldonsgadgets:wireless_switch"
-  ]
-}
+{"replace":false,"values":["daldonsgadgets:notice_board","daldonsgadgets:wireless_switch","daldonsgadgets:wood_converter"]}

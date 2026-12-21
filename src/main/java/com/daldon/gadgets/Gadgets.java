@@ -61,11 +61,15 @@ public final class Gadgets {
     }
     public static final RegistryObject<SoundEvent> SNOWMOBILE_ENGINE_REV = SOUNDS.register("snowmobile_engine_rev", () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID,"snowmobile_engine_rev")));
     public static final RegistryObject<SoundEvent> SNOWMOBILE_ENGINE = SOUNDS.register("snowmobile_engine", () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID,"snowmobile_engine")));
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); o.accept(SNOWMOBILE.get()); for(var item:SNOWMOBILE_COLORS.values())o.accept(item.get()); }).build());
+    public static final RegistryObject<Block> WOOD_CONVERTER = BLOCKS.register("wood_converter",()->new WoodConverterBlock(BlockBehaviour.Properties.copy(Blocks.CRAFTING_TABLE).strength(2.5F)));
+    public static final RegistryObject<Item> WOOD_CONVERTER_ITEM = ITEMS.register("wood_converter",()->new BlockItem(WOOD_CONVERTER.get(),new Item.Properties()));
+    public static final RegistryObject<MenuType<WoodConverterMenu>> WOOD_CONVERTER_MENU = MENUS.register("wood_converter",()->IForgeMenuType.create((id,inv,buf)->new WoodConverterMenu(id,inv)));
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(WOOD_CONVERTER_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); o.accept(SNOWMOBILE.get()); for(var item:SNOWMOBILE_COLORS.values())o.accept(item.get()); }).build());
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus); SOUNDS.register(bus); VEHICLES.register(bus);
         BoardNetwork.init(); SnowmobileNetwork.init();
     }
 }
+
 

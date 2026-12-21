@@ -1,0 +1,1 @@
+{"parent":"minecraft:recipes/root","criteria":{"has_table":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":["minecraft:crafting_table"]}]}},"has_recipe":{"trigger":"minecraft:recipe_unlocked","conditions":{"recipe":"daldonsgadgets:wood_converter"}}},"requirements":[["has_table","has_recipe"]],"rewards":{"recipes":["daldonsgadgets:wood_converter"]}}

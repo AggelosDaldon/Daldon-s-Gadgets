@@ -80,5 +80,10 @@
   "item.daldonsgadgets.brown_snowmobile": "Brown Snowmobile",
   "item.daldonsgadgets.green_snowmobile": "Green Snowmobile",
   "item.daldonsgadgets.red_snowmobile": "Red Snowmobile",
-  "item.daldonsgadgets.black_snowmobile": "Black Snowmobile"
+  "item.daldonsgadgets.black_snowmobile": "Black Snowmobile",
+  "block.daldonsgadgets.wood_converter": "Wood Converter",
+  "gui.daldonsgadgets.wood_converter.input": "Input",
+  "gui.daldonsgadgets.wood_converter.output": "Output",
+  "gui.daldonsgadgets.wood_converter.no_variants": "No compatible variants",
+  "gui.daldonsgadgets.wood_converter.tagged": "Items with extra data cannot be converted"
 }
