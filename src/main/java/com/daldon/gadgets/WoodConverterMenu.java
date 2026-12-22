@@ -13,21 +13,24 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
     private static final int INPUT=0,OUTPUT=1,FIRST_PREVIEW=2,FIRST_PLAYER=FIRST_PREVIEW+PAGE_SIZE;
     private final ContainerLevelAccess access;
     private final Player owner;
-    private final boolean server;
+    private final boolean server,stone;
     private final SimpleContainer result=new SimpleContainer(1),preview=new SimpleContainer(PAGE_SIZE);
     private final SimpleContainer input=new SimpleContainer(1){
         @Override public void setChanged(){super.setChanged();WoodConverterMenu.this.slotsChanged(this);}
     };
     private final SimpleContainerData data=new SimpleContainerData(3);
     private WoodConverterIndex index;
+    private StoneConverterIndex stoneIndex;
     private ItemStack lastInput=ItemStack.EMPTY;
     private List<Item> allOptions=List.of(),options=List.of();
     private String query="";
     private Item chosen;
-    public WoodConverterMenu(int id,Inventory inv){this(id,inv,ContainerLevelAccess.NULL,false);}
-    public WoodConverterMenu(int id,Inventory inv,ContainerLevelAccess access){this(id,inv,access,true);}
-    private WoodConverterMenu(int id,Inventory inv,ContainerLevelAccess access,boolean server){
-        super(Gadgets.WOOD_CONVERTER_MENU.get(),id);this.owner=inv.player;this.server=server;this.access=access;
+    public WoodConverterMenu(int id,Inventory inv){this(id,inv,ContainerLevelAccess.NULL,false,false);}
+    public WoodConverterMenu(int id,Inventory inv,boolean stone){this(id,inv,ContainerLevelAccess.NULL,false,stone);}
+    public WoodConverterMenu(int id,Inventory inv,ContainerLevelAccess access){this(id,inv,access,true,false);}
+    public WoodConverterMenu(int id,Inventory inv,ContainerLevelAccess access,boolean stone){this(id,inv,access,true,stone);}
+    private WoodConverterMenu(int id,Inventory inv,ContainerLevelAccess access,boolean server,boolean stone){
+        super(stone?Gadgets.STONE_CONVERTER_MENU.get():Gadgets.WOOD_CONVERTER_MENU.get(),id);this.owner=inv.player;this.server=server;this.access=access;this.stone=stone;
         data.set(1,1);data.set(2,-1);
         addSlot(new Slot(input,0,20,42));
         addSlot(new Slot(result,0,20,88){
@@ -36,7 +39,7 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
             @Override public void onTake(Player p,ItemStack stack){
                 if(server&&canConvert(p)){
                     input.removeItem(0,1);
-                    access.execute((level,pos)->level.playSound(null,pos,net.minecraft.sounds.SoundEvents.WOOD_PLACE,net.minecraft.sounds.SoundSource.BLOCKS,0.5F,1.15F));
+                    access.execute((level,pos)->level.playSound(null,pos,stone?net.minecraft.sounds.SoundEvents.STONE_PLACE:net.minecraft.sounds.SoundEvents.WOOD_PLACE,net.minecraft.sounds.SoundSource.BLOCKS,0.5F,1.15F));
                     refresh();
                 }
                 super.onTake(p,stack);
@@ -56,15 +59,21 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
     private boolean canConvert(Player p){
         ItemStack stack=input.getItem(0);
         return stillValid(p)&&!stack.isEmpty()&&!stack.hasTag()&&chosen!=null&&allOptions.contains(chosen)&&options.contains(chosen)
-                &&ItemStack.isSameItemSameTags(stack,lastInput);
+                &&ItemStack.isSameItemSameTags(stack,lastInput)
+                &&(!stone||stoneIndex!=null&&stoneIndex.permits(stack,chosen));
     }
     @Override public void slotsChanged(Container container){
         if(server){
             ItemStack stack=input.getItem(0);
             if(!ItemStack.isSameItemSameTags(stack,lastInput)){
                 lastInput=stack.copy();chosen=null;data.set(0,0);
-                if(index==null&&!stack.isEmpty())index=new WoodConverterIndex();
-                allOptions=index==null?List.of():index.options(stack);
+                if(stone){
+                    if(stoneIndex==null&&!stack.isEmpty())stoneIndex=new StoneConverterIndex();
+                    allOptions=stoneIndex==null?List.of():stoneIndex.options(stack);
+                }else{
+                    if(index==null&&!stack.isEmpty())index=new WoodConverterIndex();
+                    allOptions=index==null?List.of():index.options(stack);
+                }
                 filterOptions();
                 if(!options.isEmpty())chosen=options.get(0);
             }
@@ -91,7 +100,7 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
     public void select(Player p,ResourceLocation id){
         if(!server||p!=owner||!stillValid(p)||!ForgeRegistries.ITEMS.containsKey(id))return;
         Item item=ForgeRegistries.ITEMS.getValue(id);
-        if(item==null||!options.contains(item)||!allOptions.contains(item))return;
+        if(item==null||!options.contains(item)||!allOptions.contains(item)||stone&&(stoneIndex==null||!stoneIndex.permits(input.getItem(0),item)))return;
         chosen=item;refresh();broadcastChanges();
     }
     private void refresh(){
@@ -115,7 +124,7 @@ public final class WoodConverterMenu extends AbstractContainerMenu {
         return false;
     }
     @Override public boolean stillValid(Player p){
-        return !server||(p==owner&&!p.isSpectator()&&AbstractContainerMenu.stillValid(access,p,Gadgets.WOOD_CONVERTER.get()));
+        return !server||(p==owner&&!p.isSpectator()&&AbstractContainerMenu.stillValid(access,p,stone?Gadgets.STONE_CONVERTER.get():Gadgets.WOOD_CONVERTER.get()));
     }
     @Override public boolean canTakeItemForPickAll(ItemStack stack,Slot slot){return slot.container!=preview&&slot.container!=result&&super.canTakeItemForPickAll(stack,slot);}
     @Override public ItemStack quickMoveStack(Player player,int slotId){

@@ -87,5 +87,6 @@
   "gui.daldonsgadgets.wood_converter.no_variants": "Δεν υπάρχουν παραλλαγές",
   "gui.daldonsgadgets.wood_converter.tagged": "Δεν μετατρέπονται αντικείμενα με ειδικά δεδομένα",
   "gui.daldonsgadgets.wood_converter.search": "Αναζήτηση...",
-  "gui.daldonsgadgets.wood_converter.no_matches": "Δεν βρέθηκαν αποτελέσματα"
+  "gui.daldonsgadgets.wood_converter.no_matches": "Δεν βρέθηκαν αποτελέσματα",
+  "block.daldonsgadgets.stone_converter": "Μετατροπέας πέτρας"
 }

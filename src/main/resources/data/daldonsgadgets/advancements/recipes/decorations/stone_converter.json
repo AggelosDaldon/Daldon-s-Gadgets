@@ -1,0 +1,1 @@
+{"parent":"minecraft:recipes/root","criteria":{"has_cutter":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":["minecraft:stonecutter"]}]}},"has_recipe":{"trigger":"minecraft:recipe_unlocked","conditions":{"recipe":"daldonsgadgets:stone_converter"}}},"requirements":[["has_cutter","has_recipe"]],"rewards":{"recipes":["daldonsgadgets:stone_converter"]}}

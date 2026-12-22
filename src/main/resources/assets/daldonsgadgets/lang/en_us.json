@@ -87,5 +87,6 @@
   "gui.daldonsgadgets.wood_converter.no_variants": "No compatible variants",
   "gui.daldonsgadgets.wood_converter.tagged": "Items with extra data cannot be converted",
   "gui.daldonsgadgets.wood_converter.search": "Search...",
-  "gui.daldonsgadgets.wood_converter.no_matches": "No matching results"
+  "gui.daldonsgadgets.wood_converter.no_matches": "No matching results",
+  "block.daldonsgadgets.stone_converter": "Stone Converter"
 }

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":[" I ","SCS","SSS"],"key":{"I":{"item":"minecraft:iron_ingot"},"S":{"item":"minecraft:stone"},"C":{"item":"minecraft:stonecutter"}},"result":{"item":"daldonsgadgets:stone_converter"}}
