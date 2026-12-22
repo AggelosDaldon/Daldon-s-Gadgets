@@ -8,8 +8,7 @@
     "RedstoneMixin"
   ],
   "client": [
-    "GuiTextMixin",
-    "SnowmobileRiderMixin"
+    "GuiTextMixin"
   ],
   "injectors": {
     "defaultRequire": 1

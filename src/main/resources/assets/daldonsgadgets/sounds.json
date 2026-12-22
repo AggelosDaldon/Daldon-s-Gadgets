@@ -6,22 +6,5 @@
       "daldonsgadgets:hiking/tap2",
       "daldonsgadgets:hiking/tap3"
     ]
-  },
-  "snowmobile_engine": {
-    "subtitle": "subtitles.daldonsgadgets.snowmobile_engine",
-    "sounds": [
-      {
-        "name": "daldonsgadgets:snowmobile/engine",
-        "stream": false
-      }
-    ]
-  },
-  "snowmobile_engine_rev": {
-    "sounds": [
-      {
-        "name": "daldonsgadgets:snowmobile/engine_rev",
-        "stream": false
-      }
-    ]
   }
 }

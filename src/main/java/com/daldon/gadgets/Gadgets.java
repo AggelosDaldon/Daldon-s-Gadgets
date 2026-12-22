@@ -50,36 +50,19 @@ public final class Gadgets {
     public static final RegistryObject<Item> HIKING_STICK = ITEMS.register("hiking_stick", HikingStickItem::new);
     public static final RegistryObject<Enchantment> HIGH_LEAP = ENCHANTMENTS.register("high_leap", HikingStickItem.TrailEnchantment::new);
     public static final RegistryObject<Enchantment> TRAIL_VAULT = ENCHANTMENTS.register("trail_vault", HikingStickItem.TrailEnchantment::new);
-    public static final DeferredRegister<EntityType<?>> VEHICLES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
-    public static final RegistryObject<EntityType<SnowmobileEntity>> SNOWMOBILE_ENTITY = VEHICLES.register("snowmobile", () -> EntityType.Builder.<SnowmobileEntity>of(SnowmobileEntity::new, MobCategory.MISC).sized(1.75F,1.65F).clientTrackingRange(10).updateInterval(1).build(ID+":snowmobile"));
-    public static final RegistryObject<Block> SNOWMOBILE_LIGHT = BLOCKS.register("snowmobile_light", SnowmobileLightBlock::new);
-    public static final RegistryObject<Item> SNOWMOBILE = ITEMS.register("snowmobile", SnowmobileItem::new);
-    public static final java.util.Map<DyeColor,RegistryObject<Item>> SNOWMOBILE_COLORS = new java.util.EnumMap<>(DyeColor.class);
-    static {
-        for(DyeColor color:DyeColor.values())
-            SNOWMOBILE_COLORS.put(color,ITEMS.register(color.getName()+"_snowmobile",()->new SnowmobileItem(color.getId())));
-    }
-    public static final RegistryObject<SoundEvent> SNOWMOBILE_ENGINE_REV = SOUNDS.register("snowmobile_engine_rev", () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID,"snowmobile_engine_rev")));
-    public static final RegistryObject<SoundEvent> SNOWMOBILE_ENGINE = SOUNDS.register("snowmobile_engine", () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID,"snowmobile_engine")));
     public static final RegistryObject<Block> WOOD_CONVERTER = BLOCKS.register("wood_converter",()->new WoodConverterBlock(BlockBehaviour.Properties.copy(Blocks.CRAFTING_TABLE).strength(2.5F)));
     public static final RegistryObject<Item> WOOD_CONVERTER_ITEM = ITEMS.register("wood_converter",()->new BlockItem(WOOD_CONVERTER.get(),new Item.Properties()));
     public static final RegistryObject<MenuType<WoodConverterMenu>> WOOD_CONVERTER_MENU = MENUS.register("wood_converter",()->IForgeMenuType.create((id,inv,buf)->new WoodConverterMenu(id,inv)));
     public static final RegistryObject<Block> STONE_CONVERTER = BLOCKS.register("stone_converter",()->new StoneConverterBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(2.5F)));
     public static final RegistryObject<Item> STONE_CONVERTER_ITEM = ITEMS.register("stone_converter",()->new BlockItem(STONE_CONVERTER.get(),new Item.Properties()));
     public static final RegistryObject<MenuType<WoodConverterMenu>> STONE_CONVERTER_MENU = MENUS.register("stone_converter",()->IForgeMenuType.create((id,inv,buf)->new WoodConverterMenu(id,inv,true)));
-    public static final RegistryObject<CableAnchorBlock> CABLE_STATION = BLOCKS.register("cable_station",()->new CableAnchorBlock(true,BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3F).noOcclusion()));
-    public static final RegistryObject<CableAnchorBlock> CABLE_SUPPORT = BLOCKS.register("cable_support",()->new CableAnchorBlock(false,BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).strength(3F).noOcclusion()));
-    public static final RegistryObject<Item> CABLE_STATION_ITEM = ITEMS.register("cable_station",()->new BlockItem(CABLE_STATION.get(),new Item.Properties()));
-    public static final RegistryObject<Item> CABLE_SUPPORT_ITEM = ITEMS.register("cable_support",()->new BlockItem(CABLE_SUPPORT.get(),new Item.Properties()));
-    public static final RegistryObject<Item> CABLE_LINKER = ITEMS.register("cable_linker",CableLinkItem::new);
-    public static final RegistryObject<BlockEntityType<CableAnchorEntity>> CABLE_ANCHOR_ENTITY = ENTITIES.register("cable_anchor",()->BlockEntityType.Builder.of(CableAnchorEntity::new,CABLE_STATION.get(),CABLE_SUPPORT.get()).build(null));
-    public static final RegistryObject<EntityType<CableCabin>> CABLE_CABIN = VEHICLES.register("cable_cabin",()->EntityType.Builder.<CableCabin>of(CableCabin::new,MobCategory.MISC).sized(2.5F,2.5F).clientTrackingRange(16).updateInterval(1).build(ID+":cable_cabin"));
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(CABLE_STATION_ITEM.get()); o.accept(CABLE_SUPPORT_ITEM.get()); o.accept(CABLE_LINKER.get()); o.accept(WOOD_CONVERTER_ITEM.get()); o.accept(STONE_CONVERTER_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); o.accept(SNOWMOBILE.get()); for(var item:SNOWMOBILE_COLORS.values())o.accept(item.get()); }).build());
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(WOOD_CONVERTER_ITEM.get()); o.accept(STONE_CONVERTER_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); }).build());
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus); SOUNDS.register(bus); VEHICLES.register(bus);
-        BoardNetwork.init(); SnowmobileNetwork.init(); WoodConverterNetwork.init();
+        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus); SOUNDS.register(bus);
+        BoardNetwork.init(); WoodConverterNetwork.init();
     }
 }
+
 
 

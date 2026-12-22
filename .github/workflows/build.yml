@@ -14,12 +14,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
-      - name: Test snowmobile physics
-        run: |
-          mkdir -p /tmp/snowmobile-physics
-          javac -d /tmp/snowmobile-physics src/main/java/com/daldon/gadgets/SnowmobilePhysics.java tools/TestPhysics.java src/main/java/com/daldon/gadgets/TerrainPose.java tools/TestTerrainPose.java
-          java -cp /tmp/snowmobile-physics com.daldon.gadgets.TestPhysics
-          java -cp /tmp/snowmobile-physics com.daldon.gadgets.TestTerrainPose
       - name: Test wood converter families
         run: |
           mkdir -p /tmp/wood-converter
@@ -35,4 +29,5 @@ jobs:
         with:
           name: Daldons-Gadgets-1.20.1
           path: build/libs/*.jar
+
 
