@@ -88,5 +88,9 @@
   "gui.daldonsgadgets.wood_converter.tagged": "Δεν μετατρέπονται αντικείμενα με ειδικά δεδομένα",
   "gui.daldonsgadgets.wood_converter.search": "Αναζήτηση...",
   "gui.daldonsgadgets.wood_converter.no_matches": "Δεν βρέθηκαν αποτελέσματα",
-  "block.daldonsgadgets.stone_converter": "Μετατροπέας πέτρας"
+  "block.daldonsgadgets.stone_converter": "Μετατροπέας πέτρας",
+  "block.daldonsgadgets.cable_station": "Σταθμός τελεφερίκ",
+  "block.daldonsgadgets.cable_support": "Στήριγμα καλωδίου",
+  "item.daldonsgadgets.cable_linker": "Συνδετήρας τελεφερίκ",
+  "entity.daldonsgadgets.cable_cabin": "Καμπίνα τελεφερίκ"
 }
