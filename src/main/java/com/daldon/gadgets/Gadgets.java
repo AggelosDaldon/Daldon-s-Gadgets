@@ -56,10 +56,10 @@ public final class Gadgets {
     public static final RegistryObject<Block> STONE_CONVERTER = BLOCKS.register("stone_converter",()->new StoneConverterBlock(BlockBehaviour.Properties.copy(Blocks.STONE).strength(2.5F)));
     public static final RegistryObject<Item> STONE_CONVERTER_ITEM = ITEMS.register("stone_converter",()->new BlockItem(STONE_CONVERTER.get(),new Item.Properties()));
     public static final RegistryObject<MenuType<WoodConverterMenu>> STONE_CONVERTER_MENU = MENUS.register("stone_converter",()->IForgeMenuType.create((id,inv,buf)->new WoodConverterMenu(id,inv,true)));
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(WOOD_CONVERTER_ITEM.get()); o.accept(STONE_CONVERTER_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); }).build());
+    public static final RegistryObject<CreativeModeTab> TAB = TABS.register("gadgets", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.daldonsgadgets")).icon(() -> new ItemStack(BOARD_ITEM.get())).displayItems((p,o) -> { o.accept(BOARD_ITEM.get()); o.accept(com.daldon.gadgets.rv.RvRegistry.ITEM.get()); o.accept(WOOD_CONVERTER_ITEM.get()); o.accept(STONE_CONVERTER_ITEM.get()); o.accept(SWITCH_ITEM.get()); o.accept(CONNECTOR.get()); o.accept(COBBLE_ITEM.get()); o.accept(OBSIDIAN_ITEM.get()); o.accept(XP_BANK_ITEM.get()); o.accept(PORTABLE_LADDER_ITEM.get()); o.accept(TAPE_MEASURE.get()); o.accept(HIKING_STICK.get()); }).build());
     public Gadgets() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus); SOUNDS.register(bus);
+        com.daldon.gadgets.rv.RvRegistry.init(bus); BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); TABS.register(bus); MENUS.register(bus); ENCHANTMENTS.register(bus); SOUNDS.register(bus);
         BoardNetwork.init(); WoodConverterNetwork.init();
     }
 }

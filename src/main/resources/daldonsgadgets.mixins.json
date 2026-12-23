@@ -5,10 +5,12 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "daldonsgadgets.refmap.json",
   "mixins": [
-    "RedstoneMixin"
+    "RedstoneMixin",
+    "RvCollisionMixin"
   ],
   "client": [
-    "GuiTextMixin"
+    "GuiTextMixin",
+    "RvWeatherMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -67,5 +67,12 @@
   "gui.daldonsgadgets.wood_converter.tagged": "Δεν μετατρέπονται αντικείμενα με ειδικά δεδομένα",
   "gui.daldonsgadgets.wood_converter.search": "Αναζήτηση...",
   "gui.daldonsgadgets.wood_converter.no_matches": "Δεν βρέθηκαν αποτελέσματα",
-  "block.daldonsgadgets.stone_converter": "Μετατροπέας πέτρας"
+  "block.daldonsgadgets.stone_converter": "Μετατροπέας πέτρας",
+  "item.daldonsgadgets.expedition_rv": "Expedition RV",
+  "entity.daldonsgadgets.expedition_rv": "Expedition RV",
+  "key.categories.daldonsgadgets.rv": "Expedition RV",
+  "key.daldonsgadgets.rv.engine": "Toggle engine",
+  "key.daldonsgadgets.rv.headlights": "Toggle headlights",
+  "key.daldonsgadgets.rv.interior": "Toggle cabin lights",
+  "subtitles.daldonsgadgets.rv_engine": "RV engine"
 }

@@ -6,5 +6,11 @@
       "daldonsgadgets:hiking/tap2",
       "daldonsgadgets:hiking/tap3"
     ]
+  },
+  "rv_engine": {
+    "subtitle": "subtitles.daldonsgadgets.rv_engine",
+    "sounds": [
+      "daldonsgadgets:rv/engine"
+    ]
   }
 }
